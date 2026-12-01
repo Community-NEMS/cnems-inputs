@@ -8,7 +8,7 @@ BlueSky/sample/electricity_data_pipeline/src/runner.py
 from datetime import date
 from logging import getLogger
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 import pandas as pd
 import polars as pl
@@ -216,8 +216,8 @@ def find_eia_year(df: pl.DataFrame, eia860m_month: Literal["max"] | date) -> int
                 f"Select a date between {min_date=} and {max_date=}"
             ) from err
     # assert so lint-pyrefly will know for sure this is an int
-    assert isinstance(eia_year, int)
-    return eia_year
+    # assert_type(eia_year, int)
+    return cast(int, eia_year)
 
 
 def transform_available_capacity_county(
