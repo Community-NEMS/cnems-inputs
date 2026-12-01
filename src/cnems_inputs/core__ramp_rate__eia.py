@@ -76,16 +76,6 @@ if __name__ == "__main__":
         from snakemake.iocontainers import snakemake  # noqa: TC004
 
     run_ramp_rate__eia(
-        # out_epacems__yearly_operational_characteristics_path=snakemake.input[
-        #     "out_epacems__yearly_operational_characteristics_path"
-        # ],
-        # core_epa__assn_eia_epacamd_path=snakemake.input[
-        #     "core_epa__assn_eia_epacamd_path"
-        # ],
-        # out_eia__yearly_generators_path=snakemake.input[
-        #     "out_eia__yearly_generators_path"
-        # ],
-        # settings=snakemake.params["settings"],
         eia_output_path=Path(snakemake.output[0]),
         **snakemake.input,
     )
