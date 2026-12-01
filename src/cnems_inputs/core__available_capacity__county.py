@@ -233,7 +233,7 @@ def transform_available_capacity_county(
     ]
     assert missing_fips.empty, (
         f"We expect next to no records should not have a fips code and we found {len(missing_fips)}:"
-        f"\n\n {missing_fips[['PlantID', 'Plant State', 'County']]}"
+        f"\n\n {missing_fips[['Plant ID', 'Plant State', 'County']]}"
     )
     df = df.dropna(subset=["FIPS_cnty"])
     df["FIPS_cnty"] = df["FIPS_cnty"].astype(pd.Int64Dtype())
