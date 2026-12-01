@@ -5,14 +5,19 @@ This module is a re-implementation of a portion of code from
 BlueSky/sample/electricity_data_pipeline/src/runner.py
 """
 
-import datetime as dt
+from datetime import date
 from logging import getLogger
 from pathlib import Path
+from typing import Literal, cast
 
 import pandas as pd
 import polars as pl
 
-from cnems_inputs.helpers import load
+from cnems_inputs.helpers import (
+    filter_eia_by_report_date,
+    load,
+    merge_tech_label_on_technology_description,
+)
 
 # TODO: really setup logging #73
 # Establish logger
@@ -145,26 +150,18 @@ def sum_data_cnty(df: pd.DataFrame, pop: pd.DataFrame) -> pd.DataFrame:
 
 
 def prep_eia860m(
-    out_eia__yearly_generators: pl.DataFrame, eia860m_month
-) -> pd.DataFrame:
+    out_eia__yearly_generators: pl.DataFrame, eia860m_month: Literal["max"] | date
+) -> pl.DataFrame:
     """Prep the PUDL table for the C-NEMS.
 
     Args:
         eia860m_month: If month is max, this will default to grabbing the most recent
             month available.
     """
-    if eia860m_month == "max":
-        month_filter = pl.col("report_date") == pl.col("report_date").max()
-    else:
-        eia860m_month = (
-            dt.datetime.strptime(str(eia860m_month), "%Y-%m-%d")
-            .astimezone(dt.UTC)
-            .date()
-        )
-        month_filter = pl.col("report_date") == eia860m_month
-
     eia860m = (
-        out_eia__yearly_generators.filter(month_filter)
+        filter_eia_by_report_date(
+            out_eia__yearly_generators, eia860m_month, data_maturity=None
+        )
         .with_columns(
             pl.col("generator_operating_date").dt.year().alias("Operating Year"),
             pl.col("planned_generator_retirement_date")
@@ -178,7 +175,7 @@ def prep_eia860m(
                 "state": "Plant State",
                 "county": "County",
                 "summer_capacity_mw": "Net Summer Capacity (MW)",
-                "technology_description": "Technology",
+                "technology_description": "technology_description",
                 "operational_status_code": "Status Code",
                 "county_id_fips": "FIPS_cnty",
             }
@@ -190,14 +187,36 @@ def prep_eia860m(
         "Plant State",
         "County",
         "Net Summer Capacity (MW)",
-        "Technology",
+        "technology_description",
         "Status Code",
         "Operating Year",
         "Planned Retirement Year",
         "FIPS_cnty",
     ]
-    eia860m = eia860m.select(cols_to_keep).to_pandas().convert_dtypes()
-    return eia860m
+    return eia860m.select(cols_to_keep)
+
+
+def find_eia_year(df: pl.DataFrame, eia860m_month: Literal["max"] | date) -> int:
+    """Find the EIA year associated with the settings input of eia860m_month."""
+    if eia860m_month == "max":
+        eia_year = df["report_date"].dt.year().max()
+    else:
+        try:
+            eia_year = (
+                df.filter(pl.col("report_date") == eia860m_month)
+                .select(pl.col("report_date").dt.year())
+                .unique()
+                .item()
+            )
+        except ValueError as err:
+            min_date = str(df["report_date"].min())
+            max_date = str(df["report_date"].max())
+            raise ValueError(
+                "The eia860m_month in emm_inputs.yml are not found in the input data. "
+                f"Select a date between {min_date=} and {max_date=}"
+            ) from err
+    # make sure lint-pyrefly will know for sure this is an int
+    return cast(int, eia_year)
 
 
 def transform_available_capacity_county(
@@ -215,30 +234,23 @@ def transform_available_capacity_county(
     Built mostly from:
     BlueSky/sample/electricity_data_pipeline/src/runner.py::create_supplycurve_cnty
     """
+    eia_year = find_eia_year(out_eia__yearly_generators, settings["eia860m_month"])
     eia860m = prep_eia860m(out_eia__yearly_generators, settings["eia860m_month"])
-    crosswalk_tech = crosswalk_tech_lf.collect().to_pandas()
+    crosswalk_tech = crosswalk_tech_lf.collect()
     crosswalk_status = crosswalk_status_lf.collect().to_pandas()
     crosswalk_steps = crosswalk_steps_lf.collect().to_pandas()
     crosswalk_region = crosswalk_region_lf.collect().to_pandas()
     dg = dg_lf.collect().to_pandas()
     pop = pop_lf.collect().to_pandas()
 
+    df = merge_tech_label_on_technology_description(eia860m, crosswalk_tech).to_pandas()
+
     # create_supplycurve_cnty -- create an ID column
-    df = eia860m.dropna(subset=["Plant ID"]).copy()
+    df = df.dropna(subset=["Plant ID"]).copy()
     df["Plant ID"] = df["Plant ID"].astype(pd.Int64Dtype())
     df["ID"] = df["Plant ID"].astype(str) + "_" + df["Generator ID"].astype(str)
 
-    df = pd.merge(df, crosswalk_tech, how="left", on=["Technology"])
-    # all of these do not have a Technology
-    assert (len(missing_tech := df[df.tech.isna()]) < 21) & missing_tech[
-        missing_tech.Technology.notna()
-    ].empty, (
-        "We expect to have a small number of records with missing tech value "
-        f"and all of those should have a null Technology but we found {len(missing_tech)}:"
-        f"\n\n {missing_tech[['Plant ID', 'Generator ID', 'Technology']]}"
-    )
     # Check if we are missing too many county fips ids before dropping nulls.
-
     missing_fips = df.loc[
         df.FIPS_cnty.isna()
         & df["Plant State"].notna()
@@ -247,7 +259,7 @@ def transform_available_capacity_county(
     ]
     assert missing_fips.empty, (
         f"We expect next to no records should not have a fips code and we found {len(missing_fips)}:"
-        f"\n\n {missing_fips[['PlantID', 'Plant State', 'County']]}"
+        f"\n\n {missing_fips[['Plant ID', 'Plant State', 'County']]}"
     )
     df = df.dropna(subset=["FIPS_cnty"])
     df["FIPS_cnty"] = df["FIPS_cnty"].astype(pd.Int64Dtype())
@@ -266,7 +278,7 @@ def transform_available_capacity_county(
     drop = [
         "Plant ID",
         "Generator ID",
-        "Technology",
+        "technology_description",
         "Plant State",
         "County",
         "Status",
@@ -295,8 +307,7 @@ def transform_available_capacity_county(
     # between the datafile year and the first year will be missed and we will have
     # erroneous high capacity.
     df.loc[
-        (df["Ret_Year"] < settings["first_year"])
-        & (df["Ret_Year"] > settings["eia860m_month"].year),
+        (df["Ret_Year"] < settings["first_year"]) & (df["Ret_Year"] > eia_year),
         "Ret_Year",
     ] = settings["first_year"]
 

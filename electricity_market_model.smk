@@ -64,7 +64,7 @@ rule core__available_capacity__county:
     pop_path=r2(f"raw/bluesky/population.csv"),
   output: r2("core/available_capacity__county.csv"),
   params:
-    settings = config["core_available_capacity"] | config["general"]
+    settings = config["general"] | config["core_available_capacity"]
   script:
     "src/cnems_inputs/core__available_capacity__county.py"
 
@@ -107,6 +107,30 @@ rule out__base_load:
   output: r2(get_published_path_for_resource("datapackage.json", "base_load"))
   script:
     "src/cnems_inputs/out__base_load__region.py"
+
+
+rule out__heat_rates:
+  input:
+    out_eia__yearly_generators_path=r2("raw/pudl/out_eia__yearly_generators.parquet"),
+    crosswalk_tech_path=r2(f"raw/bluesky/crosswalk_tech.csv"),
+    datapackage_path="datapackage.json",
+  output: r2(get_published_path_for_resource("datapackage.json", "heat_rates"))
+  params:
+    settings = config["general"]
+  script:
+    "src/cnems_inputs/out__heat_rates.py"
+
+
+rule out__tech:
+  input:
+    tech_path=r2("raw/bluesky/tech.csv"),
+    crosswalk_tech_path=r2(f"raw/bluesky/crosswalk_tech.csv"),
+    datapackage_path="datapackage.json",
+  output: r2(get_published_path_for_resource("datapackage.json", "tech"))
+  params:
+    settings = config["general"]
+  script:
+    "src/cnems_inputs/out__tech.py"
 
 rule out__capital_cost:
   input:
