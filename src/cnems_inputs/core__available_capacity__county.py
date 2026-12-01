@@ -215,8 +215,9 @@ def find_eia_year(df: pl.DataFrame, eia860m_month: Literal["max"] | date) -> int
                 "The eia860m_month in emm_inputs.yml are not found in the input data. "
                 f"Select a date between {min_date=} and {max_date=}"
             ) from err
+    # assert so lint-pyrefly will know for sure this is an int
     assert isinstance(eia_year, int)
-    return int(eia_year)
+    return eia_year
 
 
 def transform_available_capacity_county(
