@@ -23,6 +23,7 @@ def transform_ramp_rate_eia(
             "emissions_unit_id_epa",
             (pl.col("ramp_up_rate_per_min") * 60).alias("ramp_rate_frac_per_hr"),
         )
+        .drop_nulls(["ramp_rate_frac_per_hr"])
         .join(
             core_epa__assn_eia_epacamd.select(
                 "report_year", "plant_id_eia", "emissions_unit_id_epa", "generator_id"
@@ -34,12 +35,17 @@ def transform_ramp_rate_eia(
                 pl.col("report_date").dt.year().alias("report_year"),
                 "plant_id_eia",
                 "generator_id",
+                "net_generation_mwh",
                 pl.col("technology_description").alias("technology_description_eia"),
             ),
             on=["report_year", "plant_id_eia", "generator_id"],
         )
         .group_by("technology_description_eia")
-        .agg(ramp_rate_frac_per_hr=pl.col("ramp_rate_frac_per_hr").median())
+        .agg(
+            ramp_rate_frac_per_hr_sum=pl.col("ramp_rate_frac_per_hr").sum(),
+            count=pl.len(),
+            net_generation_mwh_sum=pl.col("net_generation_mwh").sum(),
+        )
     )
 
 

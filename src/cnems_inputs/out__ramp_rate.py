@@ -27,11 +27,17 @@ def transform_ramp_rate(
         .drop("technology_description")
         .group_by("tech")
         .agg(
-            ramp_rate_frac_per_hr=pl.col(
-                "ramp_rate_frac_per_hr"
-            ).median()  # hmm this seems bad
+            # weighted mean by netgen
+            # ramp_rate_frac_per_hr=(pl.col(
+            #     "ramp_rate_frac_per_hr_sum"
+            # )/pl.col("count")).dot(pl.col("net_generation_mwh_sum")) / pl.col("net_generation_mwh_sum").sum()
+            # weighted mean by plant
+            ramp_rate_frac_per_hr=pl.col("ramp_rate_frac_per_hr_sum").sum()
+            / (pl.col("count").sum())
         )
+        .drop_nulls(["ramp_rate_frac_per_hr"])
         .with_columns(pl.lit("").alias("notes"))
+        .sort("tech")
     )
 
 

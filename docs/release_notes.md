@@ -53,6 +53,9 @@ would when cutting an actual release. -->
     See issue #50 and PR !12.
 - Added pipeline for `capital_cost.csv` and `capital_cost_initial.csv` using NLR ATB
     projected cost performance data. See issue #80 and PR !81.
+- Added new pipeline for `ramp_rate.csv`, using CEMS operational characteristics
+    as a base. Excludes NG turbine -based techs, as we expect they are poorly
+    modeled by the CEMS ramp data. See issue #102 and PR !109.
 
 ### Bug Fixes
 
