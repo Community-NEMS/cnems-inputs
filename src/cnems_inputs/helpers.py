@@ -103,7 +103,7 @@ def merge_tech_label_on_technology_description(
 ) -> pl.DataFrame:
     """Merge a table with an EIA technology_description with the tech crosswalk."""
     # Rename the BlueSky EIA technology name to the PUDL name. This is used for
-    # merging in the
+    # merging in the technology crosswalk
     crosswalk_tech = crosswalk_tech.rename({"Technology": "technology_description"})
     # ensure the crosswalk has at least the two columns we need.
     assert set(crosswalk_tech.columns).issuperset({"tech", "technology_description"})
@@ -120,3 +120,27 @@ def merge_tech_label_on_technology_description(
         f"\n\n {missing_tech.select(['plant_id_eia', 'generator_id', 'technology_description', 'report_date'])}"
     )
     return df
+
+
+def adjust_dollars_for_inflation(
+    dollar_data: pd.Series,
+    cpi_data_lf: pl.LazyFrame,
+    current_dollar_year: int,
+    past_dollar_year: int,
+) -> pd.Series:
+    """Adjust nominal dollar data from one historical year to a desired one.
+
+    Using BLS CPI data, do this by multiplying the original
+    value x the CPI for the current year and dividing by the CPI for
+    the past dollar year.
+    """
+    cpi_data = cpi_data_lf.collect()
+    current_cpi = (
+        cpi_data.filter(cpi_data["year"] == current_dollar_year).select("value").item()
+    )
+    former_cpi = (
+        cpi_data.filter(cpi_data["year"] == past_dollar_year).select("value").item()
+    )
+
+    dollar_data = dollar_data * (current_cpi / former_cpi)
+    return dollar_data
