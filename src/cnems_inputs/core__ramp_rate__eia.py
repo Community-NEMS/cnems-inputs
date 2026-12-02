@@ -35,7 +35,7 @@ def transform_ramp_rate_eia(
                 pl.col("report_date").dt.year().alias("report_year"),
                 "plant_id_eia",
                 "generator_id",
-                "net_generation_mwh",
+                "capacity_mw",
                 pl.col("technology_description").alias("technology_description_eia"),
             ),
             on=["report_year", "plant_id_eia", "generator_id"],
@@ -44,7 +44,7 @@ def transform_ramp_rate_eia(
         .agg(
             ramp_rate_frac_per_hr_sum=pl.col("ramp_rate_frac_per_hr").sum(),
             count=pl.len(),
-            net_generation_mwh_sum=pl.col("net_generation_mwh").sum(),
+            capacity_mw_sum=pl.col("capacity_mw").sum(),
         )
     )
 
