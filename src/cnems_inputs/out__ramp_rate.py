@@ -1,6 +1,6 @@
 """Transformation pipeline for ramp_rate.csv.
 
-Aggregate EIA-level ramp rate estimates by tech.
+Aggregate EIA technology level ramp rate estimates by tech.
 """
 
 from pathlib import Path
