@@ -16,11 +16,21 @@ def transform_ramp_rate(
     settings: dict,
 ) -> pl.DataFrame:
     """Compute ramp-rate-by-tech from ramp-rate-by-EIA-technology."""
+    # validate exclusions
+    if settings["exclude_techs"]:
+        excluded_techs_in_crosswalk = (
+            crosswalk_tech.select("tech")
+            .unique()
+            .filter(pl.col("tech").is_in(settings["exclude_techs"]))
+        )
+        assert excluded_techs_in_crosswalk.shape[0] == len(settings["exclude_techs"]), (
+            f"Expected to find all of exclude_techs={sorted(settings['exclude_techs'])} "
+            "in the techs crosswalk but only found these:\n"
+            f"{excluded_techs_in_crosswalk.sort('tech')}"
+        )
     return (
         merge_tech_label_on_technology_description(
-            core__ramp_rate__eia.rename(
-                {"technology_description_eia": "technology_description"}
-            ),
+            core__ramp_rate__eia,
             crosswalk_tech,
         )
         .filter(~pl.col("tech").is_in(settings["exclude_techs"]))

@@ -1,4 +1,4 @@
-"""Transformation pipeline for ramp_rate__eia.csv.
+"""Transformation pipeline for ramp_rate__eia_technology.csv.
 
 Build ramp rate estimates by EIA technology based on CEMS and EIA data.
 """
@@ -36,11 +36,11 @@ def transform_ramp_rate_eia(
                 "plant_id_eia",
                 "generator_id",
                 "capacity_mw",
-                pl.col("technology_description").alias("technology_description_eia"),
+                "technology_description",
             ),
             on=["report_year", "plant_id_eia", "generator_id"],
         )
-        .group_by("technology_description_eia")
+        .group_by("technology_description")
         .agg(
             ramp_rate_frac_per_hr_sum=pl.col("ramp_rate_frac_per_hr").sum(),
             count=pl.len(),

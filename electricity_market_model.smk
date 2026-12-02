@@ -79,14 +79,14 @@ rule core__consumer_price_index:
   script:
     "src/cnems_inputs/core__consumer_price_index.py"
 
-rule core__ramp_rate__eia:
+rule core__ramp_rate__eia_technology:
   input:
     out_epacems__yearly_operational_characteristics_path=r2("raw/pudl/out_epacems__yearly_operational_characteristics.parquet"),
     core_epa__assn_eia_epacamd_path=r2("raw/pudl/core_epa__assn_eia_epacamd.parquet"),
     out_eia__yearly_generators_path=r2("raw/pudl/out_eia__yearly_generators.parquet"),
-  output: r2("core/ramp_rate__eia.csv"),
+  output: r2("core/ramp_rate__eia_technology.csv"),
   script:
-    "src/cnems_inputs/core__ramp_rate__eia.py"
+    "src/cnems_inputs/core__ramp_rate__eia_technology.py"
 
 
 #####################################################################################
