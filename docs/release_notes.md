@@ -29,7 +29,7 @@ would when cutting an actual release. -->
 
 - It's also good to list any remaining known problems, and link to their issues too.
 
-## 2026.10.0 (YYYY-MM-DD)
+## 2026.12.0 (YYYY-MM-DD)
 
 ### What's New?
 
@@ -56,6 +56,8 @@ would when cutting an actual release. -->
 - Added new pipeline for `ramp_rate.csv`, using CEMS operational characteristics
     as a base. Excludes NG turbine -based techs, as we expect they are poorly
     modeled by the CEMS ramp data. See issue #102 and PR !109.
+- Applied steps and string labels/abbreviations to integer techs.
+    See issue #112 and PR !TBD.
 
 ### Bug Fixes
 

@@ -1,5 +1,6 @@
 """Module for transforming and loading the tech property file."""
 
+from importlib.resources import as_file, files
 from pathlib import Path
 
 import pandas as pd
@@ -13,7 +14,12 @@ def transform_tech(
     tech: pl.DataFrame, crosswalk_tech: pl.DataFrame, datapackage_path: Path
 ) -> pd.DataFrame:
     """Alter the tech property file."""
-    tech = pl.from_pandas(remap_stubs(tech.to_pandas(), "tech", datapackage_path))
+    with as_file(files("cnems_inputs").joinpath("stub_tech_labels.csv")) as labels_file:
+        labels = pl.read_csv(labels_file)
+    tech = pl.from_pandas(
+        remap_stubs(tech.join(labels, on="tech").to_pandas(), "tech", datapackage_path)
+    )
+
     # grab the tech's that are considered gas-fired based on the EIA
     # technology description.
     # Note: we could use a .str.contains("Natural Gas") of this general filter, but specifically

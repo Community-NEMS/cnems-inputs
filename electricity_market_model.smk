@@ -108,7 +108,7 @@ rule out__available_capacity:
 
 rule out__ramp_rate:
   input:
-    core__ramp_rate__eia_path=r2("core/ramp_rate__eia.csv"),
+    core__ramp_rate__eia_path=r2("core/ramp_rate__eia_technology.csv"),
     crosswalk_tech_path=r2(f"raw/bluesky/crosswalk_tech.csv"),
     datapackage_path="datapackage.json",
   output:
