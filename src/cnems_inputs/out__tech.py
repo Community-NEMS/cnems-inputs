@@ -17,7 +17,15 @@ def transform_tech(
     with as_file(files("cnems_inputs").joinpath("stub_tech_labels.csv")) as labels_file:
         labels = pl.read_csv(labels_file)
     tech = pl.from_pandas(
-        remap_stubs(tech.join(labels, on="tech").to_pandas(), "tech", datapackage_path)
+        remap_stubs(
+            tech.join(labels, on="tech")
+            .with_columns(
+                tech=pl.col("label").str.to_lowercase().str.replace_all(" ", "_")
+            )
+            .to_pandas(),
+            "tech",
+            datapackage_path,
+        )
     )
 
     # grab the tech's that are considered gas-fired based on the EIA

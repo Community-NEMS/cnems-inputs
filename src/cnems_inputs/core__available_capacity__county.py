@@ -223,7 +223,7 @@ def transform_available_capacity_county(
     out_eia__yearly_generators: pl.DataFrame,
     crosswalk_tech_lf: pl.LazyFrame,
     crosswalk_status_lf: pl.LazyFrame,
-    crosswalk_steps_lf: pl.LazyFrame,
+    tech_lf: pl.LazyFrame,
     crosswalk_region_lf: pl.LazyFrame,
     dg_lf: pl.LazyFrame,
     pop_lf: pl.LazyFrame,
@@ -238,7 +238,14 @@ def transform_available_capacity_county(
     eia860m = prep_eia860m(out_eia__yearly_generators, settings["eia860m_month"])
     crosswalk_tech = crosswalk_tech_lf.collect()
     crosswalk_status = crosswalk_status_lf.collect().to_pandas()
-    crosswalk_steps = crosswalk_steps_lf.collect().to_pandas()
+    crosswalk_steps = (
+        tech_lf.select(pl.col("tech"), pl.col("steps").str.split(by="/").alias("step"))
+        .with_columns(pl.col("step").list.len().alias("count"))
+        .explode("step")
+        .collect()
+        .to_pandas()
+        .astype({"step": pd.Int64Dtype()})
+    )
     crosswalk_region = crosswalk_region_lf.collect().to_pandas()
     dg = dg_lf.collect().to_pandas()
     pop = pop_lf.collect().to_pandas()
@@ -372,7 +379,7 @@ def transform_available_capacity_county(
     frame = pd.concat([frame, dg]).astype(
         {
             "FIPS_cnty": pd.Int64Dtype(),
-            "tech": pd.Int64Dtype(),
+            "tech": pd.StringDtype(),
             "step": pd.Int64Dtype(),
             "year": pd.Int64Dtype(),
             "available_capacity_mw": pd.Float64Dtype(),
@@ -384,7 +391,7 @@ def transform_available_capacity_county(
 def run_available_capacity_county(
     crosswalk_tech_path: str,
     crosswalk_status_path: str,
-    crosswalk_steps_path: str,
+    tech_path: str,
     crosswalk_region_path: str,
     dg_path: str,
     pop_path: str,
@@ -397,8 +404,8 @@ def run_available_capacity_county(
         out_eia__yearly_generators=pl.read_parquet(out_eia__yearly_generators_path),
         crosswalk_tech_lf=pl.scan_csv(crosswalk_tech_path),
         crosswalk_status_lf=pl.scan_csv(crosswalk_status_path),
-        crosswalk_steps_lf=pl.scan_csv(crosswalk_steps_path),
         crosswalk_region_lf=pl.scan_csv(crosswalk_region_path),
+        tech_lf=pl.scan_csv(tech_path),
         dg_lf=pl.scan_csv(dg_path),
         pop_lf=pl.scan_csv(pop_path),
         settings=settings,
@@ -421,8 +428,8 @@ if __name__ == "__main__":
         ],
         crosswalk_tech_path=snakemake.input["crosswalk_tech_path"],
         crosswalk_status_path=snakemake.input["crosswalk_status_path"],
-        crosswalk_steps_path=snakemake.input["crosswalk_steps_path"],
         crosswalk_region_path=snakemake.input["crosswalk_region_path"],
+        tech_path=snakemake.input["tech_path"],
         dg_path=snakemake.input["dg_path"],
         pop_path=snakemake.input["pop_path"],
         settings=snakemake.params["settings"],
