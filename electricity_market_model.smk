@@ -170,7 +170,7 @@ rule out__capital_cost:
     core_consumer_price_index_path=r2("core/consumer_price_index.csv"),
     crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
     crosswalk_region_path=r2(f"raw/bluesky/crosswalk_region.csv"),
-    crosswalk_steps_path=r2(f"raw/bluesky/crosswalk_steps.csv"),
+    tech_path=r2(get_published_path_for_resource("datapackage.json", "tech")),
     crosswalk_eia_nlr_tech_types_path="src/cnems_inputs/eia_nlratb_tech_type_crosswalk.csv",
     datapackage_path="datapackage.json"
   output:

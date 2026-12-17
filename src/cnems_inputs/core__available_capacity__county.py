@@ -17,6 +17,7 @@ from cnems_inputs.helpers import (
     filter_eia_by_report_date,
     load,
     merge_tech_label_on_technology_description,
+    tech_steps,
 )
 
 # TODO: really setup logging #73
@@ -239,9 +240,8 @@ def transform_available_capacity_county(
     crosswalk_tech = crosswalk_tech_lf.collect()
     crosswalk_status = crosswalk_status_lf.collect().to_pandas()
     crosswalk_steps = (
-        tech_lf.select(pl.col("tech"), pl.col("steps").str.split(by="/").alias("step"))
-        .with_columns(pl.col("step").list.len().alias("count"))
-        .explode("step")
+        tech_steps(tech_lf)
+        .with_columns(pl.col("step").n_unique().over("tech").alias("count"))
         .collect()
         .to_pandas()
         .astype({"step": pd.Int64Dtype()})
