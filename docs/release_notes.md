@@ -56,8 +56,8 @@ would when cutting an actual release. -->
 - Added new pipeline for `ramp_rate.csv`, using CEMS operational characteristics
     as a base. Excludes NG turbine -based techs, as we expect they are poorly
     modeled by the CEMS ramp data. See issue #102 and PR !109.
-- Applied steps and string labels/abbreviations to integer techs.
-    See issue #112 and PR !TBD.
+- Applied steps and string labels/abbreviations to old integer techs.
+    See issue #112 and PR !116.
 
 ### Bug Fixes
 
