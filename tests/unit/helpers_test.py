@@ -115,7 +115,7 @@ def test_tech_steps():
     expected = pl.DataFrame(
         {
             "tech": (["x"] + ["y"] * 2 + ["z"] * 3),
-            "step": (["1"] + ["1", "2"] + ["1", "2", "3"]),
+            "step": ([1] + [1, 2] + [1, 2, 3]),
         }
     )
     actual = tech_steps(tech.lazy()).collect()

@@ -1,23 +1,17 @@
 """Module for transforming and loading the tech property file."""
 
-from importlib.resources import as_file, files
 from pathlib import Path
 
 import pandas as pd
 import polars as pl
 
 from cnems_inputs.helpers import load
+from cnems_inputs.out__emm_inputs import remap_stub_integer_techs
 
 
 def transform_crosswalk_tech(crosswalk_tech: pl.DataFrame) -> pd.DataFrame:
     """Alter the crosswalk for techs."""
-    with as_file(files("cnems_inputs").joinpath("stub_tech_labels.csv")) as labels_file:
-        labels = pl.read_csv(labels_file)
-    return (
-        crosswalk_tech.join(labels, on="tech")
-        .with_columns(tech=pl.col("label").str.to_lowercase().str.replace_all(" ", "_"))
-        .select(["Technology", "tech"])
-    ).to_pandas()
+    return remap_stub_integer_techs(crosswalk_tech.to_pandas())[crosswalk_tech.columns]
 
 
 def run_crosswalk_tech(
