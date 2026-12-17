@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 
-from cnems_inputs.helpers import load
+from cnems_inputs.helpers import load, tech_steps
 
 # Establish logger
 logger = getLogger(__name__)
@@ -21,7 +21,7 @@ def aggregate_available_capacity_region(
     available_capacity_county: pl.LazyFrame,
     settings: dict,
     crosswalk_region_lf: pl.LazyFrame,
-    crosswalk_steps_lf: pl.LazyFrame,
+    tech_lf: pl.LazyFrame,
 ):
     """Aggregates available capacity from county to user-specified regional level.
 
@@ -47,9 +47,11 @@ def aggregate_available_capacity_region(
 
     # create full index to merge to
     index = crosswalk_region.drop(columns=["FIPS_cnty"]).drop_duplicates()
-    crosswalk_steps = crosswalk_steps_lf.collect().to_pandas().drop(columns=["count"])
+    crosswalk_steps = tech_steps(tech_lf).collect().to_pandas()
     # TODO: ask Brian why this new row addition exists?
-    new_row = pd.DataFrame({"tech": [15], "step": [2]})
+    # new_row = pd.DataFrame({"tech": [15], "step": [2]})
+    # in the new money its
+    new_row = pd.DataFrame({"tech": ["all_solar"], "step": [2]})
     crosswalk_steps = pd.concat([crosswalk_steps, new_row], ignore_index=True)
     index = pd.merge(index, crosswalk_steps, how="cross")
     index = pd.merge(
@@ -68,7 +70,7 @@ def aggregate_available_capacity_region(
 
 def run_available_capacity_region(
     available_capacity_county_path: str,
-    crosswalk_steps_path: str,
+    tech_path: str,
     crosswalk_region_path: str,
     settings: dict,
     regional_output_path: Path,
@@ -78,7 +80,7 @@ def run_available_capacity_region(
     available_capacity_regional = aggregate_available_capacity_region(
         available_capacity_county=pl.scan_csv(available_capacity_county_path),
         crosswalk_region_lf=pl.scan_csv(crosswalk_region_path),
-        crosswalk_steps_lf=pl.scan_csv(crosswalk_steps_path),
+        tech_lf=pl.scan_csv(tech_path),
         settings=settings,
     ).assign(notes=None)
     load(
@@ -102,7 +104,7 @@ if __name__ == "__main__":
         available_capacity_county_path=snakemake.input[
             "available_capacity_county_path"
         ],
-        crosswalk_steps_path=snakemake.input["crosswalk_steps_path"],
+        tech_path=snakemake.input["tech_path"],
         crosswalk_region_path=snakemake.input["crosswalk_region_path"],
         settings=snakemake.params["settings"],
         regional_output_path=Path(snakemake.output[0]),
