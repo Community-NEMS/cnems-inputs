@@ -92,4 +92,4 @@ base_load:
   eia930_year: 2025
   use_pudl_imputed_demand: True
 ramp_rate:
-  exclude_techs: [3, 4]
+  exclude_techs: [gas_turbine, gas_combined_cycle]
