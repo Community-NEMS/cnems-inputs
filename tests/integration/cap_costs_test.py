@@ -98,7 +98,7 @@ def test_transform_capital_cost_aggregates_costs_and_expands_regions(
     assert set(result.region) == {"A", "Z"}
     assert set(result.year) == {2023, 2024}
     assert set(result.tech) == {"solar"}
-    assert set(result.step) == {"3"}
+    assert set(result.step) == {3}
     assert result.capital_cost_usd_per_mw.tolist() == [
         expected_cost,
         expected_cost,
