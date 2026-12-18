@@ -32,6 +32,9 @@ def remap_stubs(
             }
         )
 
+    if "tech" in out_df.columns:
+        out_df = remap_stub_integer_techs(out_df)
+
     # add new columns
     schema = schema_for(datapackage_path, resource_name)
     missing_columns = [c for c in schema.columns if c not in out_df.columns]
@@ -52,6 +55,18 @@ def remap_stubs(
 
     # correct column order
     return out_df[list(schema.dtypes)]
+
+
+def remap_stub_integer_techs(df: pd.DataFrame) -> pd.DataFrame:
+    """Convert integer techs to snake_case_labels."""
+    with as_file(files("cnems_inputs").joinpath("stub_tech_labels.csv")) as labels_file:
+        labels = pd.read_csv(labels_file).astype({"tech": "string"})
+    assert "label" not in df.columns, f"Expected no 'label' column; found: {df.columns}"
+    return (
+        df.astype({"tech": "string"})
+        .merge(labels, on="tech")
+        .assign(tech=lambda x: x.label.str.lower().str.replace(" ", "_"))
+    )
 
 
 def run_emm_inputs(

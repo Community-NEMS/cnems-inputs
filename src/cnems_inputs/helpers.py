@@ -27,6 +27,15 @@ def versioned_r2_uri(bucket: str, path: str) -> str:
     return f"s3://{bucket}/{version}/{path}"
 
 
+def tech_steps(tech: pl.LazyFrame) -> pl.LazyFrame:
+    """Extract steps crosswalk from tech table."""
+    return (
+        tech.select(pl.col("tech"), pl.col("steps").str.split(by="/").alias("step"))
+        .explode("step")
+        .with_columns(step=pl.col("step").str.to_integer())
+    )
+
+
 def load(
     transformed: pd.DataFrame,
     output_path: Path,
