@@ -5,9 +5,16 @@ from pathlib import Path
 
 import pandas as pd
 import pandera.pandas as pa
+import polars as pl
+import polars.testing
 import pytest
 
-from cnems_inputs.helpers import get_published_path_for_resource, load, versioned_r2_uri
+from cnems_inputs.helpers import (
+    get_published_path_for_resource,
+    load,
+    tech_steps,
+    versioned_r2_uri,
+)
 
 
 @pytest.fixture
@@ -101,3 +108,15 @@ def test_get_published_path_for_resource(toy_datapackage):
     with pytest.raises(ValueError) as excinfo:
         get_published_path_for_resource(toy_datapackage, "nonexistent_resource")
     assert "No resource called nonexistent_resource" in str(excinfo.value)
+
+
+def test_tech_steps():
+    tech = pl.DataFrame({"tech": ["x", "y", "z"], "steps": ["1", "1/2", "1/2/3"]})
+    expected = pl.DataFrame(
+        {
+            "tech": (["x"] + ["y"] * 2 + ["z"] * 3),
+            "step": ([1] + [1, 2] + [1, 2, 3]),
+        }
+    )
+    actual = tech_steps(tech.lazy()).collect()
+    polars.testing.assert_frame_equal(actual, expected)

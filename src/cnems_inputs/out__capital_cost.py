@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 
-from cnems_inputs.helpers import adjust_dollars_for_inflation, load
+from cnems_inputs.helpers import adjust_dollars_for_inflation, load, tech_steps
 
 # TODO: really setup logging #73
 # Establish logger
@@ -97,7 +97,7 @@ def transform_capital_cost(
     core_nlratb__yearly_projected_cost_performance: pl.DataFrame,
     core_consumer_price_index: pl.LazyFrame,
     crosswalk_tech_lf: pl.LazyFrame,
-    crosswalk_steps_lf: pl.LazyFrame,
+    tech_lf: pl.LazyFrame,
     crosswalk_region_lf: pl.LazyFrame,
     crosswalk_eia_nlr_tech_types_lf: pl.LazyFrame,
     settings: dict,
@@ -121,7 +121,7 @@ def transform_capital_cost(
     full_tech_crosswalk = crosswalk_tech.merge(
         nlr_eia_tech_crosswalk, left_on="Technology", right_on="eia_technology_type"
     ).drop(columns="Technology")
-    crosswalk_steps = crosswalk_steps_lf.collect().to_pandas()
+    crosswalk_steps = tech_steps(tech_lf).collect().to_pandas()
     crosswalk_region = crosswalk_region_lf.collect().to_pandas()
 
     validate_atb_settings(capital_costs, settings)  # Check ATB settings are valid
@@ -302,7 +302,7 @@ def transform_capital_cost_initial(capital_cost_df):
 
 def run_capital_cost(
     crosswalk_tech_path: str,
-    crosswalk_steps_path: str,
+    tech_path: str,
     crosswalk_region_path: str,
     core_nlratb__yearly_projected_cost_performance_path: str,
     core_consumer_price_index_path: str,
@@ -319,7 +319,7 @@ def run_capital_cost(
         ),
         core_consumer_price_index=pl.scan_csv(core_consumer_price_index_path),
         crosswalk_tech_lf=pl.scan_csv(crosswalk_tech_path),
-        crosswalk_steps_lf=pl.scan_csv(crosswalk_steps_path),
+        tech_lf=pl.scan_csv(tech_path),
         crosswalk_region_lf=pl.scan_csv(crosswalk_region_path),
         crosswalk_eia_nlr_tech_types_lf=pl.scan_csv(crosswalk_eia_nlr_tech_types_path),
         settings=settings,
@@ -357,7 +357,7 @@ if __name__ == "__main__":
             "core_consumer_price_index_path"
         ],
         crosswalk_tech_path=snakemake.input["crosswalk_tech_path"],
-        crosswalk_steps_path=snakemake.input["crosswalk_steps_path"],
+        tech_path=snakemake.input["tech_path"],
         crosswalk_region_path=snakemake.input["crosswalk_region_path"],
         crosswalk_eia_nlr_tech_types_path=snakemake.input[
             "crosswalk_eia_nlr_tech_types_path"

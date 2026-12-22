@@ -1,0 +1,40 @@
+"""Module for transforming and loading the tech property file."""
+
+from pathlib import Path
+
+import pandas as pd
+import polars as pl
+
+from cnems_inputs.helpers import load
+from cnems_inputs.out__emm_inputs import remap_stub_integer_techs
+
+
+def transform_crosswalk_tech(crosswalk_tech: pl.DataFrame) -> pd.DataFrame:
+    """Alter the crosswalk for techs."""
+    return remap_stub_integer_techs(crosswalk_tech.to_pandas())[crosswalk_tech.columns]
+
+
+def run_crosswalk_tech(
+    crosswalk_tech_path: str,
+    output_path: Path,
+):
+    """E, T, L."""
+    crosswalk_tech = transform_crosswalk_tech(
+        crosswalk_tech=pl.read_csv(crosswalk_tech_path),
+    )
+    load(
+        crosswalk_tech,
+        output_path,
+    )
+
+
+if __name__ == "__main__":
+    from typing import TYPE_CHECKING
+
+    if TYPE_CHECKING:
+        # NOTE (2026-08-20): outside of type checking context, the Snakemake
+        # runtime injects the `snakemake` object, but ruff doesn't know that
+        # so it complains about this import
+        from snakemake.iocontainers import snakemake  # noqa: TC004
+
+    run_crosswalk_tech(output_path=Path(snakemake.output[0]), **snakemake.input)

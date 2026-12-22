@@ -31,8 +31,13 @@ def capital_cost_inputs():
     return {
         "atb": pl.DataFrame(atb_rows),
         "cpi": pl.DataFrame({"year": [2022, 2025], "value": [100.0, 100.0]}).lazy(),
-        "tech": pl.DataFrame({"Technology": ["Solar PV"], "tech": ["solar"]}).lazy(),
-        "steps": pl.DataFrame({"tech": ["solar", "solar"], "step": [1, 3]}).lazy(),
+        "cw_tech": pl.DataFrame({"Technology": ["Solar PV"], "tech": ["solar"]}).lazy(),
+        "tech": pl.DataFrame(
+            {
+                "tech": ["solar"],
+                "steps": ["1/3"],
+            }
+        ).lazy(),
         "regions": pl.DataFrame({"region": ["Z", "A"]}).lazy(),
         "tech_types": pl.DataFrame(
             {
@@ -61,8 +66,8 @@ def transform(inputs, *, settings=None):
     return transform_capital_cost(
         core_nlratb__yearly_projected_cost_performance=inputs["atb"],
         core_consumer_price_index=inputs["cpi"],
-        crosswalk_tech_lf=inputs["tech"],
-        crosswalk_steps_lf=inputs["steps"],
+        crosswalk_tech_lf=inputs["cw_tech"],
+        tech_lf=inputs["tech"],
         crosswalk_region_lf=inputs["regions"],
         crosswalk_eia_nlr_tech_types_lf=inputs["tech_types"],
         settings=settings or inputs["settings"],
@@ -144,7 +149,7 @@ def test_transform_capital_cost_backfills_nuclear_costs(capital_cost_inputs):
             for year in range(2023, 2031)
         ]
     )
-    inputs["tech"] = pl.DataFrame(
+    inputs["cw_tech"] = pl.DataFrame(
         {"Technology": ["Nuclear"], "tech": ["nuclear"]}
     ).lazy()
     inputs["tech_types"] = pl.DataFrame(
