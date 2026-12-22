@@ -31,7 +31,8 @@ def remap_stubs(
                 for r in remap_input.to_records()
             }
         )
-
+    # we do this before filling in any missing columns, to avoid accidental collisions
+    # on columns that aren't there in the stub but are in the labels file
     if "tech" in out_df.columns:
         out_df = remap_stub_integer_techs(out_df)
 

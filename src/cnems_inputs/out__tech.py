@@ -13,13 +13,7 @@ def transform_tech(
     tech: pl.DataFrame, crosswalk_tech: pl.DataFrame, datapackage_path: Path
 ) -> pd.DataFrame:
     """Alter the tech property file."""
-    tech = pl.from_pandas(
-        remap_stubs(
-            tech.to_pandas(),
-            "tech",
-            datapackage_path,
-        )
-    )
+    tech = pl.from_pandas(remap_stubs(tech.to_pandas(), "tech", datapackage_path))
 
     # grab the tech's that are considered gas-fired based on the EIA
     # technology description.

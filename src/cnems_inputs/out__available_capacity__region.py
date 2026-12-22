@@ -48,9 +48,9 @@ def aggregate_available_capacity_region(
     # create full index to merge to
     index = crosswalk_region.drop(columns=["FIPS_cnty"]).drop_duplicates()
     crosswalk_steps = tech_steps(tech_lf).collect().to_pandas()
-    # TODO: ask Brian why this new row addition exists?
-    # new_row = pd.DataFrame({"tech": [15], "step": [2]})
-    # in the new money its
+    # TODO: solar, step 2 is suppose to represent distributed generation
+    # and/or end-use solar. we're now labeling it as all_solar, but when
+    # the solar types get broken out, we'll need to remove this.
     new_row = pd.DataFrame({"tech": ["all_solar"], "step": [2]})
     crosswalk_steps = pd.concat([crosswalk_steps, new_row], ignore_index=True)
     index = pd.merge(index, crosswalk_steps, how="cross")
