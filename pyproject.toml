@@ -7,7 +7,7 @@ name = "cnems_inputs"
 description = "Data pipelines that feed inputs into the Community NEMS project."
 readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "Catalyst Cooperative", email = "pudl@catalyst.coop" }]
-requires-python = ">=3.14"
+requires-python = ">=3.14, <3.15"
 dynamic = ["version"]
 license = { file = "LICENSE" }
 # Intentionally empty: this package is never installed outside of the pixi
@@ -140,6 +140,8 @@ mkdocstrings-python = ">=2.0.5"     # Renders API docs from docstrings, used by 
 zensical = ">=0.0.51"               # Markdown-based static site generator for docs
 universal-pathlib = ">=0.3.10,<0.4"
 pytest-mock = ">=3.16.0,<4"
+jupyterlab = ">=4.6.6,<5"
+seaborn = ">=0.13.2,<0.14"
 
 [tool.ruff]
 # Configurations that apply to both the `format` and `lint` subcommands.
@@ -302,6 +304,11 @@ description = "Build the documentation with Zensical into site/."
 [tool.pixi.tasks.docs-serve]
 cmd = "zensical serve"
 description = "Serve the documentation locally, rebuilding on changes."
+
+[tool.pixi.tasks.prek-install]
+cmd = "prek install --hook-type pre-commit --hook-type post-merge --hook-type post-rewrite --hook-type pre-push && git config --local merge.ours.driver true"
+description = "Install git hooks, and register the 'ours' merge driver for generated files"
+
 
 # Pre-commit hook configuration
 [tool.pixi.tasks.prek-update]

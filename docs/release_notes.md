@@ -29,7 +29,7 @@ would when cutting an actual release. -->
 
 - It's also good to list any remaining known problems, and link to their issues too.
 
-## 2026.10.0 (YYYY-MM-DD)
+## 2026.12.0 (YYYY-MM-DD)
 
 ### What's New?
 
@@ -51,6 +51,13 @@ would when cutting an actual release. -->
 - Added pipeline for `base_load.csv` based on pipeline from `BlueSky` samples.
     Updated using pre-processed EIA data from PUDL and removed weather normalization.
     See issue #50 and PR !12.
+- Added pipeline for `capital_cost.csv` and `capital_cost_initial.csv` using NLR ATB
+    projected cost performance data. See issue #80 and PR !81.
+- Added new pipeline for `ramp_rate.csv`, using CEMS operational characteristics
+    as a base. Excludes NG turbine -based techs, as we expect they are poorly
+    modeled by the CEMS ramp data. See issue #102 and PR !109.
+- Applied steps and string labels/abbreviations to old integer techs.
+    See issue #112 and PR !116.
 
 ### Bug Fixes
 

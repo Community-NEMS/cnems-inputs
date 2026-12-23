@@ -1,11 +1,12 @@
 import json
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
 import pandas as pd
 import pytest
 
-from cnems_inputs.out__emm_inputs import remap_stubs
+from cnems_inputs.out__emm_inputs import remap_stub_integer_techs, remap_stubs
 from cnems_inputs.raw__emm_inputs import extract
 
 
@@ -105,6 +106,33 @@ def test_remap_stubs(mocker, toy_datapackage):
                 ),  # default is bool but bool is not nullable
                 "missing": pd.Series([None], dtype="str"),
                 "untouched": [3],
+            }
+        ),
+    )
+
+
+def test_remap_integer_techs(mocker):
+    """Ensure integer techs are getting replaced with their string names.
+
+    Includes snake_case conversion check."""
+    mock_labels = BytesIO()
+    pd.DataFrame({"tech": [1, 2], "label": ["One", "T Wo"]}).to_csv(
+        mock_labels, index=False
+    )
+    mock_labels.seek(0)
+    mocker.patch("cnems_inputs.out__emm_inputs.as_file", return_value=mock_labels)
+    actual = remap_stub_integer_techs(
+        pd.DataFrame({"tech": [2, 2, 1], "idx": [1, 2, 3]})
+    )
+    pd.testing.assert_frame_equal(
+        actual,
+        pd.DataFrame(
+            {
+                "tech": ["t_wo", "t_wo", "one"],
+                "idx": [1, 2, 3],
+                # the label column is kept by remap_stub_integer_techs
+                # and gets dropped in remap_stubs if it is not needed
+                "label": ["T Wo", "T Wo", "One"],
             }
         ),
     )

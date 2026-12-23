@@ -14,6 +14,7 @@ def transform_tech(
 ) -> pd.DataFrame:
     """Alter the tech property file."""
     tech = pl.from_pandas(remap_stubs(tech.to_pandas(), "tech", datapackage_path))
+
     # grab the tech's that are considered gas-fired based on the EIA
     # technology description.
     # Note: we could use a .str.contains("Natural Gas") of this general filter, but specifically

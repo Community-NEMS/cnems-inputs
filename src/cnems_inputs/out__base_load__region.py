@@ -28,7 +28,7 @@ def aggregate_base_load_region(
             crosswalk_region,
             expected_missing_num=5,
         )
-        .group_by(["region", "hour"])
+        .group_by(["region", "hour", "weekday_num"])
         .agg(pl.col("base_load_mwh").sum())
         .sort(["region", "hour"])
     )

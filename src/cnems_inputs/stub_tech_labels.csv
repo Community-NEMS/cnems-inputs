@@ -1,0 +1,16 @@
+tech,steps,label,abbreviation
+1,1/2/3,Coal Steam,COALST
+2,1/2/3,Oil Steam,OILSTM
+3,1/2/3,Gas Turbine,GASTUR
+4,1/2/3,Gas Combined Cycle,GASCCY
+5,1,Hydrogen Turbine,H2TURB
+6,1,Nuclear,NUCLER
+7,1,Biomass,BIOMAS
+8,1,Geothermal,GEOTHM
+9,1,Municipal Waste,MSWAST
+10,1,All Hydro,HYDALL
+11,1,Pumped Hydro,PMPHYD
+12,1,Battery Storage,BATTRY
+13,1,Offshore Wind,WINDOF
+14,1,Onshore Wind,WINDON
+15,1,All Solar,SOLALL

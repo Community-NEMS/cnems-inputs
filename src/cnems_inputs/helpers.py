@@ -27,6 +27,15 @@ def versioned_r2_uri(bucket: str, path: str) -> str:
     return f"s3://{bucket}/{version}/{path}"
 
 
+def tech_steps(tech: pl.LazyFrame) -> pl.LazyFrame:
+    """Extract steps crosswalk from tech table."""
+    return (
+        tech.select(pl.col("tech"), pl.col("steps").str.split(by="/").alias("step"))
+        .explode("step")
+        .with_columns(step=pl.col("step").str.to_integer())
+    )
+
+
 def load(
     transformed: pd.DataFrame,
     output_path: Path,
@@ -85,7 +94,7 @@ def filter_eia_by_report_date(
     filter the data to the final data (aka the full annually reported EIA data).
     """
     if data_maturity:
-        df_eia = df_eia.filter(pl.col("data_maturity") == "final")
+        df_eia = df_eia.filter(pl.col("data_maturity") == data_maturity)
 
     if eia_month == "max":
         month_filter = pl.col("report_date") == pl.col("report_date").max()
@@ -133,7 +142,7 @@ def merge_tech_label_on_technology_description(
 ) -> pl.DataFrame:
     """Merge a table with an EIA technology_description with the tech crosswalk."""
     # Rename the BlueSky EIA technology name to the PUDL name. This is used for
-    # merging in the
+    # merging in the technology crosswalk
     crosswalk_tech = crosswalk_tech.rename({"Technology": "technology_description"})
     # ensure the crosswalk has at least the two columns we need.
     assert set(crosswalk_tech.columns).issuperset({"tech", "technology_description"})
@@ -204,3 +213,27 @@ def fill_in_missing_regions_with_most_frequent_state_region(
         f"{still_null}"
     )
     return frame
+
+
+def adjust_dollars_for_inflation(
+    dollar_data: pd.Series,
+    cpi_data_lf: pl.LazyFrame,
+    current_dollar_year: int,
+    past_dollar_year: int,
+) -> pd.Series:
+    """Adjust nominal dollar data from one historical year to a desired one.
+
+    Using BLS CPI data, do this by multiplying the original
+    value x the CPI for the current year and dividing by the CPI for
+    the past dollar year.
+    """
+    cpi_data = cpi_data_lf.collect()
+    current_cpi = (
+        cpi_data.filter(cpi_data["year"] == current_dollar_year).select("value").item()
+    )
+    former_cpi = (
+        cpi_data.filter(cpi_data["year"] == past_dollar_year).select("value").item()
+    )
+
+    dollar_data = dollar_data * (current_cpi / former_cpi)
+    return dollar_data
