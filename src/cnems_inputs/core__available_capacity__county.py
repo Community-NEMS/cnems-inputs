@@ -177,7 +177,6 @@ def prep_eia860m(
                 "county": "County",
                 "summer_capacity_mw": "Net Summer Capacity (MW)",
                 "technology_description": "technology_description",
-                "operational_status_code": "Status Code",
                 "county_id_fips": "FIPS_cnty",
             }
         )
@@ -189,7 +188,7 @@ def prep_eia860m(
         "County",
         "Net Summer Capacity (MW)",
         "technology_description",
-        "Status Code",
+        "operational_status_code",
         "Operating Year",
         "Planned Retirement Year",
         "FIPS_cnty",
@@ -273,13 +272,26 @@ def transform_available_capacity_county(
 
     # Extract just the code from inside parenthesis within the longer description of
     # a status. Ex: (OP) Operating
-    crosswalk_status["Status Code"] = crosswalk_status["Status"].str.extract(
-        r"\((.*?)\)"
+    crosswalk_status["operational_status_code"] = crosswalk_status[
+        "Status"
+    ].str.extract(r"\((.*?)\)")
+    df = pd.merge(df, crosswalk_status, how="left", on=["operational_status_code"])
+    missing_codes = df[
+        # if keep is null, then there was no corresponding code from crosswalk_status
+        df["Keep"].isna()
+        # also remove RE because those are the retired guys
+        & (df["operational_status_code"] != "RE")
+    ]
+    # ensure there are only a few and those few all have null operational_status_code
+    assert (len(missing_codes) <= 8) & missing_codes[
+        "operational_status_code"
+    ].isna().all(), (
+        "We expect the operational_status_code in the status crosswalk to cover all the codes in "
+        "the EIA data, but found:\n\n"
+        f"{missing_codes['operational_status_code'].value_counts(dropna=False)}\n\n"
+        f"{missing_codes}"
     )
-    df = pd.merge(df, crosswalk_status, how="left", on=["Status Code"]).drop(
-        columns=["Status Code"]
-    )
-    df = df[df["Keep"] == 1]
+    df = df[df["Keep"] == 1].drop(columns=["operational_status_code"])
 
     # create_supplycurve_cnty -- clean up columns
     drop = [
