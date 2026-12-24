@@ -7,6 +7,7 @@ import polars as pl
 
 from cnems_inputs.helpers import (
     filter_eia_by_report_date,
+    label_seasonal_hydro,
     load,
     merge_tech_label_on_technology_description,
 )
@@ -18,15 +19,20 @@ def transform_heat_rates(
     settings: dict,
 ) -> pd.DataFrame:
     """Grab heat rates from EIA-923 and EIA-860 derived values."""
-    gens = filter_eia_by_report_date(
-        out_eia__yearly_generators,
-        settings["eia_year"],
-        # only ever use final data here, bc we need the EIA-923 derived values
-        # and in PUDL, only the full yearly data has heat rate calculated.
-        data_maturity="final",
-    ).pipe(
-        merge_tech_label_on_technology_description,
-        crosswalk_tech,
+    gens = (
+        filter_eia_by_report_date(
+            out_eia__yearly_generators,
+            settings["eia_year"],
+            # only ever use final data here, bc we need the EIA-923 derived values
+            # and in PUDL, only the full yearly data has heat rate calculated.
+            data_maturity="final",
+        )
+        # We don't need
+        .pipe(label_seasonal_hydro)
+        .pipe(
+            merge_tech_label_on_technology_description,
+            crosswalk_tech,
+        )
     )
 
     heat_rates = (

@@ -147,7 +147,12 @@ def merge_tech_label_on_technology_description(
     # ensure the crosswalk has at least the two columns we need.
     assert set(crosswalk_tech.columns).issuperset({"tech", "technology_description"})
 
-    df = df.join(crosswalk_tech, on="technology_description", how="left")
+    on_cols = (
+        ["technology_description", "is_seasonal_hydro"]
+        if "is_seasonal_hydro" in df.columns
+        else ["technology_description"]
+    )
+    df = df.join(crosswalk_tech, on=on_cols, how="left", nulls_equal=True)
 
     # all of these do not have a Technology
     missing_tech = df.filter(pl.col("tech").is_null())
@@ -156,7 +161,8 @@ def merge_tech_label_on_technology_description(
     ).is_empty(), (
         "We expect to have a small number of records with missing tech value "
         f"and all of those should have a null technology but we found {len(missing_tech)}:"
-        f"\n\n {missing_tech.select(['plant_id_eia', 'generator_id', 'technology_description', 'report_date'])}"
+        f"\n\n {missing_tech.select(['plant_id_eia', 'generator_id', 'technology_description'])}\n\n"
+        f"{missing_tech.group_by('technology_description').len()}"
     )
     return df
 
@@ -260,8 +266,16 @@ def label_seasonal_hydro(
     labeling_option = option_1 if method_option == 1 else option_2
     generators = generators.with_columns(
         pl.when(pl.col("technology_description") == "Conventional Hydroelectric")
-        .then(labeling_option != 0)
+        .then((labeling_option != 0).fill_null(False))
         .otherwise(None)
         .alias("is_seasonal_hydro"),
+    )
+    assert (
+        missing_label := generators.filter(
+            (pl.col("technology_description") == "Conventional Hydroelectric")
+            & (pl.col("is_seasonal_hydro").is_null())
+        )
+    ).is_empty(), (
+        f"We expect all of the hydro plants to be labeled but found {missing_label}"
     )
     return generators
