@@ -5,6 +5,8 @@ general: # high-level parameters for generating all tables
   nominal_dollar_year: 2025
   # date or max
   eia860m_month: max
+  # int year or max
+  eia_year: max
 
 core_snapshots: # this is the list we iterate over for the "snapshot" approach
   - storage_efficiency
@@ -14,7 +16,6 @@ core_snapshots: # this is the list we iterate over for the "snapshot" approach
   - enduse_shape
   - fom_cost
   - storage_duration
-  - hydro_capacity_factor
   - learning_rate
   - load_scalar
   - ramp_down_cost

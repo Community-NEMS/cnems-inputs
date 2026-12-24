@@ -15,6 +15,7 @@ import polars as pl
 
 from cnems_inputs.helpers import (
     filter_eia_by_report_date,
+    label_seasonal_hydro,
     load,
     merge_tech_label_on_technology_description,
     tech_steps,
@@ -169,26 +170,25 @@ def prep_eia860m(
             .dt.year()
             .alias("Planned Retirement Year"),
         )
+        .pipe(label_seasonal_hydro)
         .rename(
             {
-                "plant_id_eia": "Plant ID",
-                "generator_id": "Generator ID",
                 "state": "Plant State",
                 "county": "County",
                 "summer_capacity_mw": "Net Summer Capacity (MW)",
-                "technology_description": "technology_description",
                 "operational_status_code": "Status Code",
                 "county_id_fips": "FIPS_cnty",
             }
         )
     )
     cols_to_keep = [
-        "Plant ID",
-        "Generator ID",
+        "plant_id_eia",
+        "generator_id",
         "Plant State",
         "County",
         "Net Summer Capacity (MW)",
         "technology_description",
+        "is_seasonal_hydro",
         "Status Code",
         "Operating Year",
         "Planned Retirement Year",
@@ -253,9 +253,9 @@ def transform_available_capacity_county(
     df = merge_tech_label_on_technology_description(eia860m, crosswalk_tech).to_pandas()
 
     # create_supplycurve_cnty -- create an ID column
-    df = df.dropna(subset=["Plant ID"]).copy()
-    df["Plant ID"] = df["Plant ID"].astype(pd.Int64Dtype())
-    df["ID"] = df["Plant ID"].astype(str) + "_" + df["Generator ID"].astype(str)
+    df = df.dropna(subset=["plant_id_eia"]).copy()
+    df["plant_id_eia"] = df["plant_id_eia"].astype(pd.Int64Dtype())
+    df["ID"] = df["plant_id_eia"].astype(str) + "_" + df["generator_id"].astype(str)
 
     # Check if we are missing too many county fips ids before dropping nulls.
     missing_fips = df.loc[
@@ -266,7 +266,7 @@ def transform_available_capacity_county(
     ]
     assert missing_fips.empty, (
         f"We expect next to no records should not have a fips code and we found {len(missing_fips)}:"
-        f"\n\n {missing_fips[['Plant ID', 'Plant State', 'County']]}"
+        f"\n\n {missing_fips[['plant_id_eia', 'Plant State', 'County']]}"
     )
     df = df.dropna(subset=["FIPS_cnty"])
     df["FIPS_cnty"] = df["FIPS_cnty"].astype(pd.Int64Dtype())
@@ -283,8 +283,8 @@ def transform_available_capacity_county(
 
     # create_supplycurve_cnty -- clean up columns
     drop = [
-        "Plant ID",
-        "Generator ID",
+        "plant_id_eia",
+        "generator_id",
         "technology_description",
         "Plant State",
         "County",

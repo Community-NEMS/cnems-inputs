@@ -118,9 +118,15 @@ def transform_capital_cost(
         "EIA-NLR ATB crosswalk mapped to years of ATB data not contained in the settings file."
     )
 
-    full_tech_crosswalk = crosswalk_tech.merge(
-        nlr_eia_tech_crosswalk, left_on="Technology", right_on="eia_technology_type"
-    ).drop(columns="Technology")
+    full_tech_crosswalk = (
+        # we don't need the seasonal hydro flag here. we are assuming all capital costs
+        # for seasonal and non-seasonal hydro should be the same
+        crosswalk_tech.drop(columns=["is_seasonal_hydro"])
+        .merge(
+            nlr_eia_tech_crosswalk, left_on="Technology", right_on="eia_technology_type"
+        )
+        .drop(columns="Technology")
+    )
     crosswalk_steps = tech_steps(tech_lf).collect().to_pandas()
     crosswalk_region = crosswalk_region_lf.collect().to_pandas()
 

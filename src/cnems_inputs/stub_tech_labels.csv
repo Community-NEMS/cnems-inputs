@@ -8,7 +8,8 @@ tech,steps,label,abbreviation
 7,1,Biomass,BIOMAS
 8,1,Geothermal,GEOTHM
 9,1,Municipal Waste,MSWAST
-10,1,All Hydro,HYDALL
+10,1,Seasonal Hydro,HYDSEA
+10,1,Year Round Hydro,HYDYRR
 11,1,Pumped Hydro,PMPHYD
 12,1,Battery Storage,BATTRY
 13,1,Offshore Wind,WINDOF
