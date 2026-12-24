@@ -12,19 +12,23 @@ def transform_hydro_capacity_factor_county(
     out_eia__monthly_generators: pl.DataFrame, settings: dict
 ) -> pd.DataFrame:
     """Build a county level hydro capacity factor."""
+    # this month to season map semi-faithfully corresponds to the integer based seasonal
+    # mapping in bluesky. Bluesky did it by day. This data we are working with is monthly
+    # do it doesn't cleanly split by months but considering the solstices are at the end
+    # of each month, this seemed okay. It also best matched BlueSky outputs.
     month_to_season = {
         1: "winter",
         2: "winter",
-        3: "spring",
+        3: "winter",
         4: "spring",
         5: "spring",
-        6: "summer",
+        6: "spring",
         7: "summer",
         8: "summer",
-        9: "autumn",
+        9: "summer",
         10: "autumn",
         11: "autumn",
-        12: "winter",
+        12: "autumn",
     }
 
     gens = filter_eia_by_report_year(
@@ -44,14 +48,13 @@ def transform_hydro_capacity_factor_county(
             .replace_strict(month_to_season)
             .alias("season")
         )
-        .pipe(label_seasonal_hydro)
+        .pipe(label_seasonal_hydro, 1)
         .filter(
             (pl.col("is_seasonal_hydro")) & (pl.col("operational_status") == "existing")
         )
-        # actually calculate the cap factor? or use pudl?
         .group_by(["season", "county_id_fips"])
         .agg(
-            # weighted average for capacity_factor
+            # weighted average for capacity_factor calculated in PUDL
             (
                 pl.col("capacity_factor").dot(pl.col("capacity_mw"))
                 / pl.col("capacity_mw").sum()
@@ -65,12 +68,7 @@ def transform_hydro_capacity_factor_county(
 def run_hydro_capacity_factor__county(
     out_eia__monthly_generators_path: str, settings: dict, county_output_path: Path
 ):
-    """E, T, L.
-
-    Attempting to be analogous to: BlueSky/sample/baseload_data_pipeline/outputs/LoadCleaned.csv
-    but without the weather normalization. Removing weather normalization obviates the need for
-    balancing authority subregions.
-    """
+    """E, T, L a county level capacity factor for seasonal varying hydro plants."""
     hydro_capacity_factor_county = transform_hydro_capacity_factor_county(
         out_eia__monthly_generators=pl.read_parquet(out_eia__monthly_generators_path),
         settings=settings,

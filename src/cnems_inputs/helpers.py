@@ -86,7 +86,7 @@ def filter_eia_by_report_date(
     eia_month: Literal["max"] | dt.date,
     data_maturity: Literal["monthly_update", "final"] | None,
 ) -> pl.DataFrame:
-    """Filter a monthly or yearly reported EIA table on a given month or 'max'.
+    """Filter a monthly reported EIA table on a given month or 'max'.
 
     Using 'max' as the ``eia_month``is a nice shorthand for getting the most up-to-date
     data. The most up-to-date data from the monthly EIA-860M releases do not contain all

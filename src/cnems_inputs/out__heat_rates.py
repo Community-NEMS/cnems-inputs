@@ -27,7 +27,8 @@ def transform_heat_rates(
             # and in PUDL, only the full yearly data has heat rate calculated.
             data_maturity="final",
         )
-        # We don't need
+        # This label is less applicable for heat rates, but it is useful for
+        # the merge_tech_label_on_technology_description step.
         .pipe(label_seasonal_hydro)
         .pipe(
             merge_tech_label_on_technology_description,

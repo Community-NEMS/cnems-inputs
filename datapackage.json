@@ -403,7 +403,7 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "description": "Seasonal average availability of hydroelectric capacity by region.",
+      "description": "Average of seasonally varying hydroelectric capacity availability by region.",
       "schema": {
         "fields": [
           {
