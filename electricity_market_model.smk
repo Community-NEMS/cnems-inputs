@@ -59,7 +59,7 @@ rule core__base_load__county:
 rule core__available_capacity__county:
   input:
     out_eia__yearly_generators_path=r2("raw/pudl/out_eia__yearly_generators.parquet"),
-    crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
+    crosswalk_tech_path="src/cnems_inputs/properties/crosswalk_tech.csv",
     crosswalk_status_path=r2(f"raw/bluesky/crosswalk_status.csv"),
     crosswalk_region_path=r2(f"raw/bluesky/crosswalk_region.csv"),
     tech_path=r2(get_published_path_for_resource("datapackage.json", "tech")),
@@ -87,14 +87,6 @@ rule core__consumer_price_index:
     settings = config["core_consumer_price_index"] | config["general"]
   script:
     "src/cnems_inputs/core__consumer_price_index.py"
-
-rule core__crosswalk_tech:
-  input:
-    crosswalk_tech_path=r2(f"raw/bluesky/crosswalk_tech.csv")
-  output:
-    r2("core/crosswalk_tech.csv")
-  script:
-    "src/cnems_inputs/core__crosswalk_tech.py"
 
 rule core__ramp_rate__eia_technology:
   input:
@@ -126,7 +118,7 @@ rule out__available_capacity:
 rule out__ramp_rate:
   input:
     core__ramp_rate__eia_path=r2("core/ramp_rate__eia_technology.csv"),
-    crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
+    crosswalk_tech_path="src/cnems_inputs/properties/crosswalk_tech.csv",
     datapackage_path="datapackage.json",
   output:
     r2(get_published_path_for_resource("datapackage.json", "ramp_rate"))
@@ -163,7 +155,7 @@ rule out__hydro_capacity_factor:
 rule out__heat_rates:
   input:
     out_eia__yearly_generators_path=r2("raw/pudl/out_eia__yearly_generators.parquet"),
-    crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
+    crosswalk_tech_path="src/cnems_inputs/properties/crosswalk_tech.csv",
     datapackage_path="datapackage.json",
   output: r2(get_published_path_for_resource("datapackage.json", "heat_rates"))
   params:
@@ -175,7 +167,7 @@ rule out__heat_rates:
 rule out__tech:
   input:
     tech_path=r2("raw/bluesky/tech.csv"),
-    crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
+    crosswalk_tech_path="src/cnems_inputs/properties/crosswalk_tech.csv",
     datapackage_path="datapackage.json",
   output: r2(get_published_path_for_resource("datapackage.json", "tech"))
   params:
@@ -187,7 +179,7 @@ rule out__capital_cost:
   input:
     core_nrelatb__yearly_projected_cost_performance_path=r2("raw/pudl/core_nrelatb__yearly_projected_cost_performance.parquet"),
     core_consumer_price_index_path=r2("core/consumer_price_index.csv"),
-    crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
+    crosswalk_tech_path="src/cnems_inputs/properties/crosswalk_tech.csv",
     crosswalk_region_path=r2(f"raw/bluesky/crosswalk_region.csv"),
     tech_path=r2(get_published_path_for_resource("datapackage.json", "tech")),
     crosswalk_eia_nlr_tech_types_path="src/cnems_inputs/eia_nlratb_tech_type_crosswalk.csv",

@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 
-from cnems_inputs.helpers import filter_eia_by_report_year, load
+from cnems_inputs.helpers import filter_eia_by_report_year, label_seasonal_hydro, load
 
 
 def transform_hydro_capacity_factor_county(
@@ -44,12 +44,9 @@ def transform_hydro_capacity_factor_county(
             .replace_strict(month_to_season)
             .alias("season")
         )
+        .pipe(label_seasonal_hydro)
         .filter(
-            # TODO: should we include the pumped hydro for this or no?
-            # including pumped hydro drags the total cap factor down
-            # pl.col("technology_description").str.contains("Hydroelectric")
-            (pl.col("technology_description") == "Conventional Hydroelectric")
-            & (pl.col("operational_status") == "existing")
+            (pl.col("is_seasonal_hydro")) & (pl.col("operational_status") == "existing")
         )
         # actually calculate the cap factor? or use pudl?
         .group_by(["season", "county_id_fips"])

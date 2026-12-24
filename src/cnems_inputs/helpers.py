@@ -237,3 +237,31 @@ def adjust_dollars_for_inflation(
 
     dollar_data = dollar_data * (current_cpi / former_cpi)
     return dollar_data
+
+
+def label_seasonal_hydro(
+    generators: pl.DataFrame, method_option: Literal[1, 2] = 2
+) -> pl.DataFrame:
+    """Add a boolean column labeling whether a hydro generator is seasonally.
+
+    The input data must have three columns: capacity_mw, summer_capacity_mw, and
+    winter_capacity_mw.
+    """
+    # TODO: remove this method option nonsense when we decide on which way
+    option_1 = pl.max_horizontal(
+        abs(pl.col("summer_capacity_mw") - pl.col("capacity_mw"))
+        / pl.col("capacity_mw"),
+        abs(pl.col("winter_capacity_mw") - pl.col("capacity_mw"))
+        / pl.col("capacity_mw"),
+    )
+    option_2 = (pl.col("summer_capacity_mw") - pl.col("winter_capacity_mw")) / pl.col(
+        "capacity_mw"
+    )
+    labeling_option = option_1 if method_option == 1 else option_2
+    generators = generators.with_columns(
+        pl.when(pl.col("technology_description") == "Conventional Hydroelectric")
+        .then(labeling_option != 0)
+        .otherwise(None)
+        .alias("is_seasonal_hydro"),
+    )
+    return generators
