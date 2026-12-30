@@ -36,17 +36,21 @@ def aggregate_available_capacity_region(
     """
     frame = available_capacity_county.collect().to_pandas()
     # agg the data up to the model region level
-    crosswalk_region = crosswalk_region_lf.collect().to_pandas()
-    frame = pd.merge(frame, crosswalk_region, how="left", on=["FIPS_cnty"])
+    crosswalk_region = (
+        crosswalk_region_lf.collect()
+        .to_pandas()
+        .rename(columns={"FIPS_cnty": "county_id_fips"})
+    )
+    frame = pd.merge(frame, crosswalk_region, how="left", on=["county_id_fips"])
     assert (missing_regions := frame[frame.region.isna()]).empty, (
-        f"We expect there to be no missing regions but found {missing_regions['FIPS_cnty'].unique()}"
+        f"We expect there to be no missing regions but found {missing_regions['county_id_fips'].unique()}"
     )
     frame = frame.groupby(by=["tech", "region", "year", "step"], as_index=False).sum()[
         ["region", "tech", "step", "year", "available_capacity_mw"]
     ]
 
     # create full index to merge to
-    index = crosswalk_region.drop(columns=["FIPS_cnty"]).drop_duplicates()
+    index = crosswalk_region.drop(columns=["county_id_fips"]).drop_duplicates()
     crosswalk_steps = tech_steps(tech_lf).collect().to_pandas()
     # TODO: solar, step 2 is suppose to represent distributed generation
     # and/or end-use solar. we're now labeling it as all_solar, but when

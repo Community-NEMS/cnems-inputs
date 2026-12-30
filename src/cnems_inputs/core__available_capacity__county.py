@@ -53,17 +53,19 @@ def calc_pop_crosswalk_region(
     pop = pop[pop["year"] == population_year]
     pop = pop.drop(columns=["year"])
     pop = (
-        pd.merge(crosswalk_region, pop, how="right", on=["FIPS_cnty"])
+        pd.merge(crosswalk_region, pop, how="right", on=["county_id_fips"])
         .dropna()
         .reset_index(drop=True)
     )
 
     # calc_pop_crosswalk_region -- account for multiple regions being assigned to one county, split up pop equally
     cnty_cnt = (
-        pop[["FIPS_cnty", "population"]].copy().rename(columns={"population": "count"})
+        pop[["county_id_fips", "population"]]
+        .copy()
+        .rename(columns={"population": "count"})
     )
-    cnty_cnt = cnty_cnt.groupby(by=["FIPS_cnty"], as_index=False).count()
-    pop = pd.merge(pop, cnty_cnt, how="left", on=["FIPS_cnty"])
+    cnty_cnt = cnty_cnt.groupby(by=["county_id_fips"], as_index=False).count()
+    pop = pd.merge(pop, cnty_cnt, how="left", on=["county_id_fips"])
     pop["population"] = pop["population"] / pop["count"]
     pop = pop.drop(columns=["count"])
     logger.info(f"calc_pop_crosswalk_region: {pop.columns}")
@@ -108,7 +110,9 @@ def get_names(df: pd.DataFrame, pop: pd.DataFrame):
     """
     # get col names
     region_column_name = next(
-        item for item in list(pop.columns) if item not in ["FIPS_cnty", "pop_share"]
+        item
+        for item in list(pop.columns)
+        if item not in ["county_id_fips", "pop_share"]
     )
     data_column_name = list(df.columns)[-1]
     groupby_cols = [
@@ -143,10 +147,10 @@ def sum_data_cnty(df: pd.DataFrame, pop: pd.DataFrame) -> pd.DataFrame:
 
     # sum_data_cnty -- calculate total data for each county
     df = df.drop(columns=[region_column_name, "pop_share"])
-    df = df.groupby(by=["FIPS_cnty"] + groupby_cols, as_index=False)[
+    df = df.groupby(by=["county_id_fips"] + groupby_cols, as_index=False)[
         [data_column_name]
     ].sum()
-    df["FIPS_cnty"] = df["FIPS_cnty"].astype(pd.Int64Dtype())
+    df["county_id_fips"] = df["county_id_fips"].astype(pd.Int64Dtype())
 
     return df
 
@@ -173,25 +177,22 @@ def prep_eia860m(
         .pipe(label_seasonal_hydro)
         .rename(
             {
-                "state": "Plant State",
-                "county": "County",
-                "summer_capacity_mw": "Net Summer Capacity (MW)",
-                "county_id_fips": "FIPS_cnty",
+                "county_id_fips": "county_id_fips",
             }
         )
     )
     cols_to_keep = [
         "plant_id_eia",
         "generator_id",
-        "Plant State",
-        "County",
-        "Net Summer Capacity (MW)",
+        "state",
+        "county",
+        "summer_capacity_mw",
         "technology_description",
         "is_hydro_seasonal",
         "operational_status_code",
         "Operating Year",
         "Planned Retirement Year",
-        "FIPS_cnty",
+        "county_id_fips",
     ]
     return eia860m.select(cols_to_keep)
 
@@ -245,9 +246,13 @@ def transform_available_capacity_county(
         .to_pandas()
         .astype({"step": pd.Int64Dtype()})
     )
-    crosswalk_region = crosswalk_region_lf.collect().to_pandas()
+    crosswalk_region = (
+        crosswalk_region_lf.collect()
+        .to_pandas()
+        .rename(columns={"FIPS_cnty": "county_id_fips"})
+    )
     dg = dg_lf.collect().to_pandas()
-    pop = pop_lf.collect().to_pandas()
+    pop = pop_lf.collect().to_pandas().rename(columns={"FIPS_cnty": "county_id_fips"})
 
     df = merge_tech_label_on_technology_description(eia860m, crosswalk_tech).to_pandas()
 
@@ -258,17 +263,17 @@ def transform_available_capacity_county(
 
     # Check if we are missing too many county fips ids before dropping nulls.
     missing_fips = df.loc[
-        df.FIPS_cnty.isna()
-        & df["Plant State"].notna()
-        & df["County"].notna()
-        & (df["County"].str.lower() != "not in file")
+        df.county_id_fips.isna()
+        & df["state"].notna()
+        & df["county"].notna()
+        & (df["county"].str.lower() != "not in file")
     ]
     assert missing_fips.empty, (
         f"We expect next to no records should not have a fips code and we found {len(missing_fips)}:"
-        f"\n\n {missing_fips[['plant_id_eia', 'Plant State', 'County']]}"
+        f"\n\n {missing_fips[['plant_id_eia', 'state', 'county']]}"
     )
-    df = df.dropna(subset=["FIPS_cnty"])
-    df["FIPS_cnty"] = df["FIPS_cnty"].astype(pd.Int64Dtype())
+    df = df.dropna(subset=["county_id_fips"])
+    df["county_id_fips"] = df["county_id_fips"].astype(pd.Int64Dtype())
 
     # Extract just the code from inside parenthesis within the longer description of
     # a status. Ex: (OP) Operating
@@ -298,13 +303,12 @@ def transform_available_capacity_county(
         "plant_id_eia",
         "generator_id",
         "technology_description",
-        "Plant State",
-        "County",
+        "state",
+        "county",
         "Status",
         "Keep",
     ]
     rename = {
-        "Net Summer Capacity (MW)": "Capacity",
         "Operating Year": "year",
         "Planned Retirement Year": "Ret_Year",
     }
@@ -333,12 +337,14 @@ def transform_available_capacity_county(
     df["Ret_Year"] = df["Ret_Year"].astype(pd.Int64Dtype())
 
     # create_supplycurve_cnty -- remove rows with missing capacity data
-    df.loc[df["Capacity"] == " ", "Capacity"] = 0
-    df.loc[df["Capacity"].isna(), "Capacity"] = 0
+    df.loc[df["summer_capacity_mw"] == " ", "summer_capacity_mw"] = 0
+    df.loc[df["summer_capacity_mw"].isna(), "summer_capacity_mw"] = 0
 
     # create_supplycurve_cnty -- group data by technology/county/year/retirement year
     df = df.drop(columns=["ID"])
-    df = df.groupby(by=["tech", "FIPS_cnty", "year", "Ret_Year"], as_index=False).sum()
+    df = df.groupby(
+        by=["tech", "county_id_fips", "year", "Ret_Year"], as_index=False
+    ).sum()
 
     index = pd.merge(
         crosswalk_region,
@@ -354,34 +360,40 @@ def transform_available_capacity_county(
     )
     # create_supplycurve_cnty -- add online capacity for each county/technology/year
     online = df.drop(columns=["Ret_Year"])
-    online = online.groupby(by=["tech", "FIPS_cnty", "year"], as_index=False).sum()
-    frame = pd.merge(index, online, how="left", on=["FIPS_cnty", "tech", "year"])
+    online = online.groupby(by=["tech", "county_id_fips", "year"], as_index=False).sum()
+    frame = pd.merge(index, online, how="left", on=["county_id_fips", "tech", "year"])
 
     # create_supplycurve_cnty -- add planned retirement capacity for each county/technology/year
     offline = df.drop(columns=["year"])
     offline = offline.groupby(
-        by=["tech", "FIPS_cnty", "Ret_Year"], as_index=False
+        by=["tech", "county_id_fips", "Ret_Year"], as_index=False
     ).sum()
-    offline = offline.rename(columns={"Capacity": "Ret_Capacity", "Ret_Year": "year"})
-    frame = pd.merge(frame, offline, how="left", on=["FIPS_cnty", "tech", "year"])
+    offline = offline.rename(
+        columns={"summer_capacity_mw": "Ret_Capacity", "Ret_Year": "year"}
+    )
+    frame = pd.merge(frame, offline, how="left", on=["county_id_fips", "tech", "year"])
     frame = frame.fillna(0)
 
     # create_supplycurve_cnty -- calculate the cumulative sum of the capacities minus retirements
-    frame = frame.set_index(["tech", "FIPS_cnty", "year"])
-    frame["Cap_Cum"] = frame.groupby(by=["tech", "FIPS_cnty"])["Capacity"].cumsum()
-    frame["Ret_Cap_Cum"] = frame.groupby(by=["tech", "FIPS_cnty"])[
+    frame = frame.set_index(["tech", "county_id_fips", "year"])
+    frame["Cap_Cum"] = frame.groupby(by=["tech", "county_id_fips"])[
+        "summer_capacity_mw"
+    ].cumsum()
+    frame["Ret_Cap_Cum"] = frame.groupby(by=["tech", "county_id_fips"])[
         "Ret_Capacity"
     ].cumsum()
     frame = frame.reset_index()
     frame = frame[frame["Cap_Cum"] != 0]
     frame["available_capacity_mw"] = frame["Cap_Cum"] - frame["Ret_Cap_Cum"]
-    frame = frame.drop(columns=["Capacity", "Ret_Capacity", "Cap_Cum", "Ret_Cap_Cum"])
+    frame = frame.drop(
+        columns=["summer_capacity_mw", "Ret_Capacity", "Cap_Cum", "Ret_Cap_Cum"]
+    )
 
     frame = pd.merge(frame, crosswalk_steps, how="right", on=["tech"]).fillna(0)
     frame["available_capacity_mw"] = (
         frame["available_capacity_mw"] / frame["count"]
     ).apply(lambda x: round(x, 2))
-    frame = frame[["FIPS_cnty", "tech", "step", "year", "available_capacity_mw"]]
+    frame = frame[["county_id_fips", "tech", "step", "year", "available_capacity_mw"]]
     frame = frame[frame["year"] > 0]
 
     # create_supplycurve_cnty -- add DGPV capacity
@@ -390,7 +402,7 @@ def transform_available_capacity_county(
     dg = sum_data_cnty(dg, pop)
     frame = pd.concat([frame, dg]).astype(
         {
-            "FIPS_cnty": pd.Int64Dtype(),
+            "county_id_fips": pd.Int64Dtype(),
             "tech": pd.StringDtype(),
             "step": pd.Int64Dtype(),
             "year": pd.Int64Dtype(),
