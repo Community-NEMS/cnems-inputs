@@ -17,8 +17,8 @@ def test_exclude_techs_excludes():
         ),
         crosswalk_tech=pl.DataFrame(
             [
-                {"Technology": "eia_keep", "tech": "keep"},
-                {"Technology": "eia_discard", "tech": "discard"},
+                {"technology_description_eia": "eia_keep", "tech": "keep"},
+                {"technology_description_eia": "eia_discard", "tech": "discard"},
             ]
         ),
         settings={"exclude_techs": ["discard"]},
@@ -34,7 +34,7 @@ def test_exclude_techs_validates():
             core__ramp_rate__eia=pl.DataFrame(),
             crosswalk_tech=pl.DataFrame(
                 [
-                    {"Technology": "eia_tech", "tech": "cnems_tech"},
+                    {"technology_description": "eia_tech", "tech": "cnems_tech"},
                 ]
             ),
             settings={"exclude_techs": ["invalid_tech"]},

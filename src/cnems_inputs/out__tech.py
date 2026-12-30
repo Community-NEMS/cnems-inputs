@@ -24,7 +24,8 @@ def transform_tech(
         "Natural Gas Fired Combustion Turbine",
         "Natural Gas Steam Turbine",
         "Natural Gas Internal Combustion Engine",
-        "Other Natural GasOther Gases",
+        "Other Natural Gas",
+        "Other Gases",
         # Didn't include this guy bc these barely have any data to
         # derive heat rates from in EIA. Also they are by default lumped into
         # the storage tech and therefore don't use or need a heat rate.

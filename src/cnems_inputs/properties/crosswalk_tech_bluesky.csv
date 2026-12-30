@@ -1,0 +1,17 @@
+tech,tech_bluesky
+coal_steam,1
+oil_steam,2
+gas_turbine,3
+gas_combined_cycle,4
+hydrogen_turbine,5
+nuclear,6
+biomass,7
+geothermal,8
+municipal_waste,9
+seasonal_hydro,10
+year_round_hydro,10
+pumped_hydro,11
+battery_storage,12
+offshore_wind,13
+onshore_wind,14
+all_solar,15

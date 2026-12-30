@@ -143,16 +143,15 @@ def merge_tech_label_on_technology_description(
     """Merge a table with an EIA technology_description with the tech crosswalk."""
     # Rename the BlueSky EIA technology name to the PUDL name. This is used for
     # merging in the technology crosswalk
-    crosswalk_tech = crosswalk_tech.rename({"Technology": "technology_description"})
+    crosswalk_tech = crosswalk_tech.rename(
+        {"technology_description_eia": "technology_description"}
+    )
     # ensure the crosswalk has at least the two columns we need.
     assert set(crosswalk_tech.columns).issuperset({"tech", "technology_description"})
 
-    on_cols = (
-        ["technology_description", "is_seasonal_hydro"]
-        if "is_seasonal_hydro" in df.columns
-        else ["technology_description"]
+    df = df.join(
+        crosswalk_tech, on="technology_description", how="left", nulls_equal=True
     )
-    df = df.join(crosswalk_tech, on=on_cols, how="left", nulls_equal=True)
 
     # all of these do not have a Technology
     missing_tech = df.filter(pl.col("tech").is_null())
@@ -268,12 +267,12 @@ def label_seasonal_hydro(
         pl.when(pl.col("technology_description") == "Conventional Hydroelectric")
         .then((labeling_option != 0).fill_null(False))
         .otherwise(None)
-        .alias("is_seasonal_hydro"),
+        .alias("is_hydro_seasonal"),
     )
     assert (
         missing_label := generators.filter(
             (pl.col("technology_description") == "Conventional Hydroelectric")
-            & (pl.col("is_seasonal_hydro").is_null())
+            & (pl.col("is_hydro_seasonal").is_null())
         )
     ).is_empty(), (
         f"We expect all of the hydro plants to be labeled but found {missing_label}"

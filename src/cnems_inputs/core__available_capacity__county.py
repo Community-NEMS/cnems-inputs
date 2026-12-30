@@ -188,7 +188,7 @@ def prep_eia860m(
         "County",
         "Net Summer Capacity (MW)",
         "technology_description",
-        "is_seasonal_hydro",
+        "is_hydro_seasonal",
         "Status Code",
         "Operating Year",
         "Planned Retirement Year",

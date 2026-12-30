@@ -961,7 +961,7 @@
             ]
           },
           {
-            "name": "is_hydro_regular",
+            "name": "is_hydro_year_round",
             "type": "boolean",
             "trueValues": [
               "True"

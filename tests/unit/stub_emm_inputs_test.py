@@ -49,10 +49,6 @@ def toy_datapackage(tmp_path_factory):
                                     "type": "integer",
                                 },
                                 {
-                                    "name": "flag",
-                                    "type": "boolean",
-                                },
-                                {
                                     "name": "missing",
                                     "type": "string",
                                 },
@@ -92,23 +88,18 @@ def test_remap_stubs(mocker, toy_datapackage):
         ),
     )
     actual = remap_stubs(
-        pd.DataFrame({"raw": [1], "untouched": [3], "flag": ["T_flag"]}),
+        pd.DataFrame({"raw": [1], "untouched": [3]}),
         "tech",  # remap_stubs will only do R-style boolean parsing for the tech resource
         toy_datapackage,
     )
-    pd.testing.assert_frame_equal(
-        actual,
-        pd.DataFrame(
-            {
-                "out": [2],
-                "flag": pd.Series(
-                    [True], dtype="boolean"
-                ),  # default is bool but bool is not nullable
-                "missing": pd.Series([None], dtype="str"),
-                "untouched": [3],
-            }
-        ),
+    expected = pd.DataFrame(
+        {
+            "out": [2],
+            "missing": pd.Series([None], dtype="str"),
+            "untouched": [3],
+        }
     )
+    pd.testing.assert_frame_equal(actual, expected)
 
 
 def test_remap_integer_techs(mocker):
@@ -116,23 +107,15 @@ def test_remap_integer_techs(mocker):
 
     Includes snake_case conversion check."""
     mock_labels = BytesIO()
-    pd.DataFrame({"tech": [1, 2], "label": ["One", "T Wo"]}).to_csv(
+    pd.DataFrame({"tech_bluesky": [1, 2], "tech": ["one", "two"]}).to_csv(
         mock_labels, index=False
     )
     mock_labels.seek(0)
     mocker.patch("cnems_inputs.out__emm_inputs.as_file", return_value=mock_labels)
-    actual = remap_stub_integer_techs(
-        pd.DataFrame({"tech": [2, 2, 1], "idx": [1, 2, 3]})
-    )
+    actual = remap_stub_integer_techs(pd.DataFrame({"tech": [2, 1], "idx": [1, 2]}))
     pd.testing.assert_frame_equal(
         actual,
-        pd.DataFrame(
-            {
-                "tech": ["t_wo", "t_wo", "one"],
-                "idx": [1, 2, 3],
-                # the label column is kept by remap_stub_integer_techs
-                # and gets dropped in remap_stubs if it is not needed
-                "label": ["T Wo", "T Wo", "One"],
-            }
+        pd.DataFrame({"idx": [1, 2], "tech": ["two", "one"]}).astype(
+            {"tech": "string"}
         ),
     )

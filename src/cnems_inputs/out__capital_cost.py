@@ -99,7 +99,6 @@ def transform_capital_cost(
     crosswalk_tech_lf: pl.LazyFrame,
     tech_lf: pl.LazyFrame,
     crosswalk_region_lf: pl.LazyFrame,
-    crosswalk_eia_nlr_tech_types_lf: pl.LazyFrame,
     settings: dict,
 ) -> pd.DataFrame:
     """Build the capital cost output."""
@@ -107,25 +106,11 @@ def transform_capital_cost(
     capital_costs = core_nlratb__yearly_projected_cost_performance.to_pandas()
     crosswalk_tech = crosswalk_tech_lf.collect().to_pandas()
 
-    # Load crosswalks
-    nlr_eia_tech_crosswalk = crosswalk_eia_nlr_tech_types_lf.collect().to_pandas()
     # Check year of crosswalk matches year of ATB data used
     # TODO: Could eventually have multi-year crosswalk with one mapping per
     # year of ATB data, but this presumes one static map corresponding to one year.
-    assert (
-        nlr_eia_tech_crosswalk.nlr_atb_year.unique() == settings["atb_year"]
-    ).all(), (
+    assert (crosswalk_tech.nlr_atb_year.unique() == settings["atb_year"]).all(), (
         "EIA-NLR ATB crosswalk mapped to years of ATB data not contained in the settings file."
-    )
-
-    full_tech_crosswalk = (
-        # we don't need the seasonal hydro flag here. we are assuming all capital costs
-        # for seasonal and non-seasonal hydro should be the same
-        crosswalk_tech.drop(columns=["is_seasonal_hydro"])
-        .merge(
-            nlr_eia_tech_crosswalk, left_on="Technology", right_on="eia_technology_type"
-        )
-        .drop(columns="Technology")
     )
     crosswalk_steps = tech_steps(tech_lf).collect().to_pandas()
     crosswalk_region = crosswalk_region_lf.collect().to_pandas()
@@ -167,7 +152,7 @@ def transform_capital_cost(
     # Sanity check the crosswalk
     # Pairs of NLR tech and tech details should be in the tech crosswalk and in the NLR ATB data, to avoid accidental misentry.
     assert (
-        full_tech_crosswalk["nlr_atb_technology_type"]
+        crosswalk_tech["technology_description"]
         .dropna()
         .isin(capital_costs["technology_description"])
         .all()
@@ -176,8 +161,8 @@ def transform_capital_cost(
     )
     assert (
         pd.MultiIndex.from_frame(
-            full_tech_crosswalk[
-                ["nlr_atb_technology_type", "nlr_atb_technology_type_detailed"]
+            crosswalk_tech[
+                ["technology_description", "technology_description_detail_1"]
             ].dropna(how="any")
         )
         .isin(
@@ -194,26 +179,25 @@ def transform_capital_cost(
 
     # Map tech to existing technologies
     cap_cost_df = capital_costs.merge(
-        full_tech_crosswalk,
-        left_on="technology_description",
-        right_on="nlr_atb_technology_type",
+        crosswalk_tech,
+        on=["technology_description"],
         how="inner",  # Drop any technologies not mapped to an EIA type or in the crosswalk
         validate="m:m",
+        suffixes=("", "_crosswalk"),
     )
 
     # If sub-tech types are specified, they should match between the NLR ATB versions.
     cap_cost_df = cap_cost_df.loc[
         (
             cap_cost_df.technology_description_detail_1
-            == cap_cost_df.nlr_atb_technology_type_detailed
+            == cap_cost_df.technology_description_detail_1_crosswalk
         )
-        | (cap_cost_df.nlr_atb_technology_type_detailed.isna())
+        | (cap_cost_df.technology_description_detail_1_crosswalk.isna())
         | (cap_cost_df.technology_description_detail_1.isna())
     ]
-
     # Before we drop the technology fields, figure out which tech is mapped
     # to nuclear to ensure we can backfill it and not any other techs.
-    nuclear_mask = cap_cost_df["nlr_atb_technology_type"].eq("Nuclear")
+    nuclear_mask = cap_cost_df["technology_description"].eq("Nuclear")
     nuclear_techs = cap_cost_df[nuclear_mask].tech.unique()
 
     cap_cost_df = cap_cost_df.drop(
@@ -221,9 +205,7 @@ def transform_capital_cost(
             "technology_description",
             "technology_description_detail_1",
             "technology_description_detail_2",
-            "eia_technology_type",
-            "nlr_atb_technology_type",
-            "nlr_atb_technology_type_detailed",
+            "technology_description_detail_1_crosswalk",
         ]
     )
 
@@ -257,9 +239,9 @@ def transform_capital_cost(
     # These will be the ones where all detailed technologies attached to numbered inputs in the model are not mapped
     # to any NLR ATB capital costs.
     missing_techs = (
-        full_tech_crosswalk["nlr_atb_technology_type"]
+        crosswalk_tech["technology_description"]
         .isna()
-        .groupby(full_tech_crosswalk["tech"])
+        .groupby(crosswalk_tech["tech"])
         .all()
     )
     missing_techs = missing_techs[missing_techs].index
@@ -312,7 +294,6 @@ def run_capital_cost(
     crosswalk_region_path: str,
     core_nlratb__yearly_projected_cost_performance_path: str,
     core_consumer_price_index_path: str,
-    crosswalk_eia_nlr_tech_types_path: str,
     settings: dict,
     capital_cost_output_path: Path,
     capital_cost_initial_output_path: Path,
@@ -327,13 +308,12 @@ def run_capital_cost(
         crosswalk_tech_lf=pl.scan_csv(crosswalk_tech_path),
         tech_lf=pl.scan_csv(tech_path),
         crosswalk_region_lf=pl.scan_csv(crosswalk_region_path),
-        crosswalk_eia_nlr_tech_types_lf=pl.scan_csv(crosswalk_eia_nlr_tech_types_path),
         settings=settings,
     )
     load(
         capital_cost,
         capital_cost_output_path,
-        datapackage_path=datapackage_path,
+        datapackage_path=Path(datapackage_path),
         resource_name="capital_cost",
     )
 
@@ -341,7 +321,7 @@ def run_capital_cost(
     load(
         capital_cost_initial,
         capital_cost_initial_output_path,
-        datapackage_path=datapackage_path,
+        datapackage_path=Path(datapackage_path),
         resource_name="capital_cost_initial",
     )
 
@@ -356,20 +336,8 @@ if __name__ == "__main__":
         from snakemake.iocontainers import snakemake  # noqa: TC004
 
     run_capital_cost(
-        core_nlratb__yearly_projected_cost_performance_path=snakemake.input[
-            "core_nrelatb__yearly_projected_cost_performance_path"
-        ],
-        core_consumer_price_index_path=snakemake.input[
-            "core_consumer_price_index_path"
-        ],
-        crosswalk_tech_path=snakemake.input["crosswalk_tech_path"],
-        tech_path=snakemake.input["tech_path"],
-        crosswalk_region_path=snakemake.input["crosswalk_region_path"],
-        crosswalk_eia_nlr_tech_types_path=snakemake.input[
-            "crosswalk_eia_nlr_tech_types_path"
-        ],
         settings=snakemake.params["settings"],
         capital_cost_output_path=Path(snakemake.output[0]),
         capital_cost_initial_output_path=Path(snakemake.output[1]),
-        datapackage_path=Path(snakemake.input["datapackage_path"]),
+        **snakemake.input,
     )

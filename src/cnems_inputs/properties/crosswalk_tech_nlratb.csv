@@ -1,0 +1,30 @@
+tech,technology_description,technology_description_detail_1,nlr_atb_year
+coal_steam,Coal_FE,,2024
+gas_turbine,NaturalGas_FE,NG Combustion Turbine (F-Frame),2024
+gas_combined_cycle,NaturalGas_FE,NG 1-on-1 Combined Cycle (H-Frame),2024
+gas_combined_cycle,NaturalGas_FE,NG 1-on-1 Combined Cycle (H-Frame) 95% CCS,2024
+gas_combined_cycle,NaturalGas_FE,NG 1-on-1 Combined Cycle (H-Frame) 97% CCS,2024
+gas_combined_cycle,NaturalGas_FE,NG 2-on-1 Combined Cycle (F-Frame),2024
+gas_combined_cycle,NaturalGas_FE,NG 2-on-1 Combined Cycle (F-Frame) 95% CCS,2024
+gas_combined_cycle,NaturalGas_FE,NG 2-on-1 Combined Cycle (F-Frame) 97% CCS,2024
+gas_combined_cycle,NaturalGas_FE,NG 2-on-1 Combined Cycle (H-Frame),2024
+gas_combined_cycle,NaturalGas_FE,NG 2-on-1 Combined Cycle (H-Frame) 95% CCS,2024
+gas_combined_cycle,NaturalGas_FE,NG 2-on-1 Combined Cycle (H-Frame) 97% CCS,2024
+nuclear,Nuclear,,2024
+biomass,Biopower,,2024
+geothermal,Geothermal,,2024
+seasonal_hydro,Hydropower,,2024
+year_round_hydro,Hydropower,,2024
+pumped_hydro,Pumped Storage Hydropower,,2024
+battery_storage,Commercial Battery Storage,,2024
+battery_storage,Residential Battery Storage,,2024
+battery_storage,Utility-Scale Battery Storage,,2024
+offshore_wind,OffShoreWind,,2024
+onshore_wind,LandbasedWind,,2024
+all_solar,ResPV,,2024
+all_solar,UtilityPV,,2024
+all_solar,CommPV,,2024
+all_solar,CSP,,2024
+oil_steam,,,2024
+hydrogen_turbine,,,2024
+municipal_waste,,,2024

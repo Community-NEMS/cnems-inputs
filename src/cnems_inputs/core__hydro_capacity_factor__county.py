@@ -50,13 +50,13 @@ def transform_hydro_capacity_factor_county(
         )
         .pipe(label_seasonal_hydro, 1)
         .filter(
-            (pl.col("is_seasonal_hydro")) & (pl.col("operational_status") == "existing")
+            (pl.col("is_hydro_seasonal")) & (pl.col("operational_status") == "existing")
         )
         .group_by(["season", "county_id_fips"])
         .agg(
             # weighted average for capacity_factor calculated in PUDL
             (
-                pl.col("capacity_factor").dot(pl.col("capacity_mw"))
+                (pl.col("hydro_capacity_factor") * pl.col("capacity_mw")).sum()
                 / pl.col("capacity_mw").sum()
             ).alias("hydro_capacity_factor_frac"),
             pl.col("capacity_mw").sum(),

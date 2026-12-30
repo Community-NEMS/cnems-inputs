@@ -37,7 +37,7 @@ def transform_hydro_capacity_factor_region(
         .agg(
             # weighted average for capacity_factor
             (
-                pl.col("hydro_capacity_factor_frac").dot(pl.col("capacity_mw"))
+                (pl.col("hydro_capacity_factor_frac") * pl.col("capacity_mw")).sum()
                 / pl.col("capacity_mw").sum()
             ).alias("hydro_capacity_factor_frac"),
         )
