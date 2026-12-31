@@ -73,7 +73,8 @@ rule core__available_capacity__county:
 
 rule core__hydro_capacity_factor__county:
   input:
-    out_eia__monthly_generators_path=r2("raw/pudl/out_eia__monthly_generators.parquet")
+    out_eia__monthly_generators_path=r2("raw/pudl/out_eia__monthly_generators.parquet"),
+    crosswalk_season_month_path="src/cnems_inputs/properties/crosswalk_season_month_path.csv",
   output: r2("core/hydro_capacity_factor__county.csv"),
   params:
     settings = config["general"]

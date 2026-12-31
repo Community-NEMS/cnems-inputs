@@ -175,11 +175,6 @@ def prep_eia860m(
             .alias("Planned Retirement Year"),
         )
         .pipe(label_seasonal_hydro)
-        .rename(
-            {
-                "county_id_fips": "county_id_fips",
-            }
-        )
     )
     cols_to_keep = [
         "plant_id_eia",

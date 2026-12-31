@@ -1,0 +1,13 @@
+season,month,note
+winter,1,
+winter,2,
+winter,3,solstices/equinoxes are at end of month so consider full month as previous season
+spring,4,
+spring,5,
+spring,6,solstices/equinoxes are at end of month so consider full month as previous season
+summer,7,
+summer,8,
+summer,9,solstices/equinoxes are at end of month so consider full month as previous season
+autumn,10,
+autumn,11,
+autumn,12,solstices/equinoxes are at end of month so consider full month as previous season
