@@ -31,7 +31,14 @@ def capital_cost_inputs():
     return {
         "atb": pl.DataFrame(atb_rows),
         "cpi": pl.DataFrame({"year": [2022, 2025], "value": [100.0, 100.0]}).lazy(),
-        "cw_tech": pl.DataFrame({"Technology": ["Solar PV"], "tech": ["solar"]}).lazy(),
+        "cw_tech": pl.DataFrame(
+            {
+                "technology_description": ["UtilityPV"],
+                "technology_description_detail_1": [None],
+                "tech": ["solar"],
+                "nlr_atb_year": [2024],
+            }
+        ).lazy(),
         "tech": pl.DataFrame(
             {
                 "tech": ["solar"],
@@ -39,14 +46,6 @@ def capital_cost_inputs():
             }
         ).lazy(),
         "regions": pl.DataFrame({"region": ["Z", "A"]}).lazy(),
-        "tech_types": pl.DataFrame(
-            {
-                "eia_technology_type": ["Solar PV"],
-                "nlr_atb_technology_type": ["UtilityPV"],
-                "nlr_atb_technology_type_detailed": [None],
-                "nlr_atb_year": [2024],
-            }
-        ).lazy(),
         "settings": {
             "model": "Market",
             "scenario": "Moderate",
@@ -69,7 +68,6 @@ def transform(inputs, *, settings=None):
         crosswalk_tech_lf=inputs["cw_tech"],
         tech_lf=inputs["tech"],
         crosswalk_region_lf=inputs["regions"],
-        crosswalk_eia_nlr_tech_types_lf=inputs["tech_types"],
         settings=settings or inputs["settings"],
     )
 
@@ -150,13 +148,10 @@ def test_transform_capital_cost_backfills_nuclear_costs(capital_cost_inputs):
         ]
     )
     inputs["cw_tech"] = pl.DataFrame(
-        {"Technology": ["Nuclear"], "tech": ["nuclear"]}
-    ).lazy()
-    inputs["tech_types"] = pl.DataFrame(
         {
-            "eia_technology_type": ["Nuclear"],
-            "nlr_atb_technology_type": ["Nuclear"],
-            "nlr_atb_technology_type_detailed": [None],
+            "technology_description": ["Nuclear"],
+            "technology_description_detail_1": [None],
+            "tech": ["nuclear"],
             "nlr_atb_year": [2024],
         }
     ).lazy()
