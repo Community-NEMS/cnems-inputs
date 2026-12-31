@@ -1,0 +1,30 @@
+tech,technology_description_eia
+coal_steam,Conventional Steam Coal
+coal_steam,Coal Integrated Gasification Combined Cycle
+oil_steam,Petroleum Liquids
+oil_steam,Natural Gas Steam Turbine
+oil_steam,Petroleum Coke
+oil_steam,All Other
+gas_turbine,Natural Gas Fired Combustion Turbine
+gas_turbine,Natural Gas Internal Combustion Engine
+gas_turbine,Other Natural Gas
+gas_turbine,Other Gases
+gas_combined_cycle,Natural Gas Fired Combined Cycle
+hydrogen_turbine,Hydrogen Generator
+nuclear,Nuclear
+biomass,Wood/Wood Waste Biomass
+biomass,Other Waste Biomass
+geothermal,Geothermal
+municipal_waste,Municipal Solid Waste
+municipal_waste,Landfill Gas
+seasonal_hydro,Conventional Hydroelectric
+year_round_hydro,Conventional Hydroelectric
+pumped_hydro,Hydroelectric Pumped Storage
+battery_storage,Batteries
+battery_storage,Natural Gas with Compressed Air Storage
+battery_storage,Flywheels
+offshore_wind,Offshore Wind Turbine
+onshore_wind,Onshore Wind Turbine
+all_solar,Solar Photovoltaic
+all_solar,Solar Thermal without Energy Storage
+all_solar,Solar Thermal with Energy Storage

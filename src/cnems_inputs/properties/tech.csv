@@ -1,0 +1,17 @@
+tech,steps,label,abbreviation,color,is_conventional,is_renewable,is_hydro,is_hydro_seasonal,is_hydro_regular,is_storage,is_vre,is_wind,is_solar,is_solar_utility,is_solar_end_use,is_hydrogen,is_dispatchable,is_generator,is_gas_fired
+coal_steam,1/2/3,Coal Steam,COALST,,True,False,False,,,False,False,False,False,,,False,True,True,False
+oil_steam,1/2/3,Oil Steam,OILSTM,,True,False,False,,,False,False,False,False,,,False,True,True,True
+gas_turbine,1/2/3,Gas Turbine,GASTUR,,True,False,False,,,False,False,False,False,,,False,True,True,True
+gas_combined_cycle,1/2/3,Gas Combined Cycle,GASCCY,,True,False,False,,,False,False,False,False,,,False,True,True,True
+hydrogen_turbine,1,Hydrogen Turbine,H2TURB,,False,False,False,,,False,False,False,False,,,True,True,True,False
+nuclear,1,Nuclear,NUCLER,,True,False,False,,,False,False,False,False,,,False,True,True,False
+biomass,1,Biomass,BIOMAS,,False,True,False,,,False,False,False,False,,,False,True,True,False
+geothermal,1,Geothermal,GEOTHM,,False,True,False,,,False,False,False,False,,,False,True,True,False
+municipal_waste,1,Municipal Waste,MSWAST,,False,True,False,,,False,False,False,False,,,False,True,True,False
+seasonal_hydro,1,Seasonal Hydro,HYDSEA,,False,True,True,True,,False,False,False,False,,,False,True,True,False
+year_round_hydro,1,Year Round Hydro,HYDYRR,,False,True,True,False,,False,False,False,False,,,False,True,True,False
+pumped_hydro,1,Pumped Hydro,PMPHYD,,False,False,False,,,True,False,False,False,,,False,False,False,False
+battery_storage,1,Battery Storage,BATTRY,,False,False,False,,,True,False,False,False,,,False,False,False,False
+offshore_wind,1,Offshore Wind,WINDOF,,False,False,False,,,False,True,True,False,,,False,False,True,False
+onshore_wind,1,Onshore Wind,WINDON,,False,False,False,,,False,True,True,False,,,False,False,True,False
+all_solar,1,All Solar,SOLALL,,False,False,False,,,False,True,False,True,,,False,False,True,False

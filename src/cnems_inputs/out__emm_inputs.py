@@ -43,15 +43,16 @@ def remap_stubs(
 
     # coerce types
     for c, dtype in schema.dtypes.items():
-        if (
-            resource_name == "tech"
-            and dtype.type == "boolean"
-            and out_df.dtypes[c] != "boolean"
-        ):
-            # the reference file for tech.csv uses R-style boolean encoding, which counts any
-            # string starting T_ as TRUE and empty as FALSE. dtype.coerce() needs a boolean-
-            # like, not a string, so we have to manually convert it here.
-            out_df[c] = out_df[c].str.startswith("T_")
+        # # TODO: Can we delete this if we are checking in tech.csv?
+        # if (
+        #     resource_name == "tech"
+        #     and dtype.type == "boolean"
+        #     and out_df.dtypes[c] != "boolean"
+        # ):
+        #     # the reference file for tech.csv uses R-style boolean encoding, which counts any
+        #     # string starting T_ as TRUE and empty as FALSE. dtype.coerce() needs a boolean-
+        #     # like, not a string, so we have to manually convert it here.
+        #     out_df[c] = out_df[c].str.startswith("T_")
         out_df[c] = dtype.coerce(out_df[c])
 
     # correct column order
@@ -60,14 +61,24 @@ def remap_stubs(
 
 def remap_stub_integer_techs(df: pd.DataFrame) -> pd.DataFrame:
     """Convert integer techs to snake_case_labels."""
-    with as_file(files("cnems_inputs").joinpath("stub_tech_labels.csv")) as labels_file:
-        labels = pd.read_csv(labels_file).astype({"tech": "string"})
-    assert "label" not in df.columns, f"Expected no 'label' column; found: {df.columns}"
-    return (
-        df.astype({"tech": "string"})
-        .merge(labels, on="tech")
-        .assign(tech=lambda x: x.label.str.lower().str.replace(" ", "_"))
+    # TODO: bring this file reader out into the snakemake file
+    with as_file(
+        files("cnems_inputs").joinpath("properties", "crosswalk_tech_bluesky.csv")
+    ) as labels_file:
+        labels = pd.read_csv(
+            labels_file, dtype={"tech_bluesky": "string", "tech": "string"}
+        )
+    df = (
+        df.rename(columns={"tech": "tech_bluesky"})
+        .astype({"tech_bluesky": "int"})
+        .astype({"tech_bluesky": "string"})
+        .merge(labels, on="tech_bluesky", how="left")
     )
+    assert (null_techs := df.tech.notna()).any(), (
+        f"Expected all records to have a reassigned tech, but found:\n{df[null_techs]}\n\n"
+        "You must ensure all values are present in properties/crosswalk_tech_bluesky.csv"
+    )
+    return df.drop(columns=["tech_bluesky"])
 
 
 def run_emm_inputs(
