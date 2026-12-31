@@ -10,7 +10,7 @@ storage s3:
 import polars as pl
 
 from cnems_inputs.dataset_cache import DatasetCache
-from cnems_inputs.helpers import get_published_paths, get_published_path_for_resource, versioned_r2_uri
+from cnems_inputs.helpers import get_published_paths, get_published_path_for_resource, versioned_r2_uri, get_validation_dependencies
 from collections.abc import Callable
 import logging
 
@@ -32,6 +32,14 @@ def r2(path: str) -> str:
     registering the file with the Snakemake storage system.
     """
     return storage.r2(versioned_r2_uri(config["r2"]["bucket"], path))
+
+def r2_all(paths: list[str]) -> str:
+   """Do r2() on a list of paths.
+
+   If you want to expand() a bunch of paths, the Snake flags (like `storage`) have to go
+   on the outside. The flags themselves already accept lists, so this function handles
+   the r2 machinery that does the same."""
+   return storage.r2([versioned_r2_uri(config["r2"]["bucket"], path) for path in paths])
 
 dataset_cache = DatasetCache(
     cache_dir=config.get("dataset_cache_dir", ".snakemake/zenodo"),

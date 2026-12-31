@@ -103,10 +103,14 @@ rule core__ramp_rate__eia_technology:
 
 rule out__available_capacity:
   input:
+    r2_all(expand([
+      get_published_path_for_resource("datapackage.json", dep)
+      for dep in get_validation_dependencies("datapackage.json", "available_capacity")
+    ])),
     available_capacity_county_path=r2("core/available_capacity__county.csv"),
     tech_path=r2(get_published_path_for_resource("datapackage.json", "tech")),
     crosswalk_region_path=r2(f"raw/bluesky/crosswalk_region.csv"),
-    datapackage_path="datapackage.json"
+    datapackage_path=r2("datapackage.json")
   output:
     r2(get_published_path_for_resource("datapackage.json", "available_capacity"))
   params:
@@ -116,9 +120,13 @@ rule out__available_capacity:
 
 rule out__ramp_rate:
   input:
+    r2_all(expand([
+      get_published_path_for_resource("datapackage.json", dep)
+      for dep in get_validation_dependencies("datapackage.json", "ramp_rate")
+    ])),
     core__ramp_rate__eia_path=r2("core/ramp_rate__eia_technology.csv"),
     crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
-    datapackage_path="datapackage.json",
+    datapackage_path=r2("datapackage.json"),
   output:
     r2(get_published_path_for_resource("datapackage.json", "ramp_rate"))
   params:
@@ -133,9 +141,13 @@ rule out__region:
 
 rule out__base_load:
   input:
+    r2_all(expand([
+      get_published_path_for_resource("datapackage.json", dep)
+      for dep in get_validation_dependencies("datapackage.json", "base_load")
+    ])),
     core__base_load_county_path=r2("core/base_load__county.csv"),
     crosswalk_region_path=r2("raw/bluesky/crosswalk_region.csv"),
-    datapackage_path="datapackage.json",
+    datapackage_path=r2("datapackage.json"),
   output: r2(get_published_path_for_resource("datapackage.json", "base_load"))
   script:
     "src/cnems_inputs/out__base_load__region.py"
@@ -143,9 +155,13 @@ rule out__base_load:
 
 rule out__heat_rates:
   input:
+    r2_all(expand([
+      get_published_path_for_resource("datapackage.json", dep)
+      for dep in get_validation_dependencies("datapackage.json", "heat_rates")
+    ])),
     out_eia__yearly_generators_path=r2("raw/pudl/out_eia__yearly_generators.parquet"),
     crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
-    datapackage_path="datapackage.json",
+    datapackage_path=r2("datapackage.json"),
   output: r2(get_published_path_for_resource("datapackage.json", "heat_rates"))
   params:
     settings = config["general"]
@@ -157,7 +173,7 @@ rule out__tech:
   input:
     tech_path=r2("raw/bluesky/tech.csv"),
     crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
-    datapackage_path="datapackage.json",
+    datapackage_path=r2("datapackage.json"),
   output: r2(get_published_path_for_resource("datapackage.json", "tech"))
   params:
     settings = config["general"]
@@ -166,13 +182,18 @@ rule out__tech:
 
 rule out__capital_cost:
   input:
+    r2_all(expand([
+      get_published_path_for_resource("datapackage.json", dep)
+      # Revisit if capital_cost and capital_cost_initial dependencies diverge
+      for dep in get_validation_dependencies("datapackage.json", "capital_cost")
+    ])),
     core_nrelatb__yearly_projected_cost_performance_path=r2("raw/pudl/core_nrelatb__yearly_projected_cost_performance.parquet"),
     core_consumer_price_index_path=r2("core/consumer_price_index.csv"),
     crosswalk_tech_path=r2("core/crosswalk_tech.csv"),
     crosswalk_region_path=r2(f"raw/bluesky/crosswalk_region.csv"),
     tech_path=r2(get_published_path_for_resource("datapackage.json", "tech")),
     crosswalk_eia_nlr_tech_types_path="src/cnems_inputs/eia_nlratb_tech_type_crosswalk.csv",
-    datapackage_path="datapackage.json"
+    datapackage_path=r2("datapackage.json"),
   output:
     r2(get_published_path_for_resource("datapackage.json", "capital_cost")),
     r2(get_published_path_for_resource("datapackage.json", "capital_cost_initial"))
@@ -194,7 +215,11 @@ for resource_name in config["core_snapshots"]:
             # NOTE 2026-10-02: eventually we might want to have some helper
             # manage these raw/core/etc. paths
             r2(f"raw/bluesky/{resource_name}.csv"),
-            "datapackage.json"
+            r2("datapackage.json"),
+            r2_all(expand([
+              get_published_path_for_resource("datapackage.json", dep)
+              for dep in get_validation_dependencies("datapackage.json", resource_name)
+            ]))
         output:
             r2(get_published_path_for_resource("datapackage.json", resource_name))
         params:

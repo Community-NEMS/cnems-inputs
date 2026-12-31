@@ -2,6 +2,7 @@
 
 import json
 
+import pandas as pd
 import pytest
 
 from cnems_inputs.schema import schema_for
@@ -48,6 +49,24 @@ def toy_datapackage(tmp_path_factory):
                             ]
                         },
                     },
+                    {
+                        "name": "test_fk",
+                        "schema": {"fields": [{"name": "id_fk", "type": "string"}]},
+                        "foreignKeys": [
+                            {
+                                "fields": ["id_fk"],
+                                "reference": {
+                                    "resource": "test_fk_source",
+                                    "fields": ["id"],
+                                },
+                            }
+                        ],
+                    },
+                    {
+                        "name": "test_fk_source",
+                        "path": "test_fk_source.csv",
+                        "schema": {"fields": [{"name": "id", "type": "string"}]},
+                    },
                 ],
             }
         )
@@ -72,3 +91,18 @@ def test_schema_boolean_dtype(toy_datapackage):
     """Ensure we get a schema with 'boolean' dtype not 'bool'."""
     actual = schema_for(toy_datapackage, "test_booleans")
     assert actual.dtypes["bool_col"].type == "boolean"
+
+
+def test_schema_fk_checks(toy_datapackage):
+    """Ensure foreign key checks are configured appropriately."""
+    pd.DataFrame({"id": ["one", "three"]}).to_csv(
+        toy_datapackage.parent / "test_fk_source.csv"
+    )
+    actual = schema_for(toy_datapackage, "test_fk")
+    fk_check = [c for c in actual.columns["id_fk"].checks if c.name == "isin"]
+    assert len(fk_check) == 1
+    fk_check = fk_check[0]
+    success_result = fk_check(pd.Series(["three", "one"]))
+    fail_result = fk_check(pd.Series(["four", "pi"]))
+    assert success_result.check_passed
+    assert not fail_result.check_passed

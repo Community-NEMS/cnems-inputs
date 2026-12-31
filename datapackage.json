@@ -71,7 +71,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "capital_cost",
@@ -115,7 +124,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "capital_cost_initial",
@@ -155,7 +173,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "capacity_factor_vre",
@@ -200,7 +227,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "enduse_base_share",
@@ -329,7 +365,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "storage_duration",
@@ -361,7 +406,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "heat_rates",
@@ -393,7 +447,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "hydro_capacity_factor",
@@ -460,7 +523,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "load_scalar",
@@ -518,7 +590,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "ramp_rate",
@@ -551,7 +632,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "ramp_up_cost",
@@ -583,7 +673,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "reserve_cost",
@@ -626,7 +725,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "planning_reserve_margin",
@@ -700,7 +808,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "available_capacity",
@@ -744,7 +861,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "supply_curve_learning",
@@ -775,7 +901,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "generation_cost",
@@ -823,7 +958,16 @@
             "description": "Free-text notes."
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "tech_build",
@@ -855,7 +999,16 @@
             ]
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "tech_retire",
@@ -887,7 +1040,16 @@
             ]
           }
         ]
-      }
+      },
+      "foreignKeys": [
+        {
+          "fields": ["tech"],
+          "reference": {
+            "resource": "tech",
+            "fields": ["tech"]
+          }
+        }
+      ]
     },
     {
       "name": "tech",
